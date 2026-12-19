@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Neon Pulse - Solo & Multiplayer Rhythm Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #0d0d1a;
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px 12px;
+      gap: 12px;
+    }
+
+    /* Màn hình chọn chế độ khi mới vào */
+    #modePicker {
+      margin-top: 40px;
+      width: 100%;
+      max-width: 660px;
+      background: #141428;
+      border: 1px solid #2b2b4d;
+      border-radius: 16px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      text-align: center;
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.14);
+    }
+    #modePicker h1 { font-size: 30px; color: #00f0ff; letter-spacing: 2px; }
+    #modePicker p { color: #aaa; font-size: 13.5px; }
+    .mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .mode-card {
+      background: #1b1b36;
+      border: 2px solid #2f2f5a;
+      border-radius: 14px;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .mode-card:hover { border-color: #00f0ff; transform: translateY(-2px); }
+    .mode-card.mp:hover { border-color: #ff2a85; }
+    .mode-card strong { font-size: 18px; }
+    .mode-card span { font-size: 12.5px; color: #bbb; line-height: 1.45; }
+
+    /* App chính (ẩn cho đến khi chọn chế độ hoặc mở qua link phòng) */
+    #appShell { display: none; width: 100%; flex-direction: column; align-items: center; gap: 12px; }
+
+    #roomBar {
+      width: 100%;
+      max-width: 1120px;
+      background: #141428;
+      border: 1px solid #2b2b4d;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+    .room-badge {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #1d1d38;
+      border: 1px solid #3c3c66;
+      color: #00f0ff;
+      font-weight: 700;
+    }
+    .host-badge {
+      background: #2e1836;
+      border-color: #ff2a85;
+      color: #ff85b8;
+    }
+    #inviteLinkInput {
+      min-width: 210px;
+      flex: 1;
+      max-width: 340px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #3c3c66;
+      background: #0d0d1a;
+      color: #ffd700;
+      font-size: 12px;
+    }
+
+    #mainLayout {
+      width: 100%;
+      max-width: 1260px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel {
+      background: #141428;
+      border: 1px solid #2b2b4d;
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    #sidebar { width: 270px; }
+    #rightStack { width: 270px; display: flex; flex-direction: column; gap: 12px; }
+
+    h1 { font-size: 20px; color: #00f0ff; text-align: center; letter-spacing: 1px; }
+    h2 { font-size: 13.5px; color: #00f0ff; display: flex; justify-content: space-between; align-items: center; }
+    .control-group { display: flex; flex-direction: column; gap: 4px; }
+    .row { display: flex; gap: 6px; align-items: center; }
+    .row > * { flex: 1; }
+    label { font-size: 11.5px; color: #aaa; font-weight: 600; }
+    .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #ddd; cursor: pointer; }
+    select, input[type="number"], button {
+      padding: 6px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid #3c3c66;
+      background: #1e1e38;
+      color: #fff;
+      outline: none;
+    }
+    button { cursor: pointer; }
+    button.primary { background: #00f0ff; color: #0d0d1a; font-weight: 700; border: none; }
+    button.accent { background: #ff2a85; color: #fff; font-weight: 700; border: none; }
+    button.gold { background: #3b3116; color: #ffd700; border-color: #9e812b; font-weight: 700; }
+    button.pause { background: #28284a; color: #ffd700; font-weight: 700; border-color: #6b5e2b; }
+    button.pause.paused { background: #00ffaa; color: #0d0d1a; border-color: #00ffaa; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .mini-danger { padding: 3px 7px; font-size: 11px; background: #2a1b2e; border-color: #6b2b4d; color: #ff6b9d; }
+    .host-locked { opacity: 0.55; pointer-events: none; }
+
+    #modsGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .mod-btn {
+      padding: 5px 6px; font-size: 10.5px; font-weight: 700; border-radius: 6px;
+      border: 1px solid #3c3c66; background: #1c1c36; color: #bbb;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .mod-btn.active { background: #2b1d42; border-color: #ff2a85; color: #fff; }
+    .mod-mult { color: #ffd700; font-size: 10px; }
+
+    #keybinds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; max-height: 115px; overflow-y: auto; }
+    .key-item { display: flex; align-items: center; justify-content: space-between; background: #1c1c36; padding: 4px 6px; border-radius: 6px; font-size: 11px; }
+    .key-btn { padding: 2px 6px; font-size: 11px; font-weight: 700; background: #28284a; border: 1px solid #4d4d80; color: #00f0ff; border-radius: 4px; min-width: 36px; }
+    .key-btn.listening { background: #ff2a85; color: #fff; border-color: #ff2a85; }
+
+    #gameArea { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    #splitHud { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #splitHud.solo-hud { grid-template-columns: 1fr; }
+    .player-hud {
+      background: #141428; border: 1px solid #2b2b4d; border-radius: 10px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .player-hud.self { border-color: #00f0ff; }
+    .player-hud.peer { border-color: #ff2a85; }
+    .hud-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    .hp-wrap { width: 100%; height: 8px; background: #1e1e38; border-radius: 999px; overflow: hidden; }
+    .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2a85, #ffd700, #00ffaa); transition: width 0.12s linear; }
+
+    #stageWrap { position: relative; display: flex; justify-content: center; align-items: center; }
+    canvas {
+      background: #141428; border: 2px solid #00f0ff; border-radius: 10px;
+      box-shadow: 0 0 26px rgba(0, 240, 255, 0.2); max-width: 100%; height: auto;
+    }
+    #countdownOverlay {
+      position: absolute; inset: 0; display: none; justify-content: center; align-items: center;
+      background: rgba(10, 10, 24, 0.55); border-radius: 10px; font-size: 84px; font-weight: 900;
+      color: #00f0ff; text-shadow: 0 0 32px rgba(0, 240, 255, 0.85); pointer-events: none;
+    }
+
+    #touchPad { display: none; width: 100%; gap: 6px; touch-action: none; }
+    .touch-key {
+      flex: 1; height: 64px; border-radius: 10px; border: 2px solid #3c3c66;
+      background: #1b1b36; color: #fff; font-weight: 800; font-size: 14px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      user-select: none; touch-action: none;
+    }
+    .touch-key.active { background: rgba(0, 240, 255, 0.28); border-color: #00f0ff; transform: scale(0.97); }
+
+    .scroll-box { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 220px; }
+    .map-card, .history-item { background: #1c1c36; border-radius: 7px; padding: 7px 8px; font-size: 11px; }
+    .map-card { border: 1px solid #2e2e56; display: flex; flex-direction: column; gap: 4px; }
+    .map-card.active { border-color: #00f0ff; }
+    .history-item { border-left: 3px solid #00f0ff; display: flex; gap: 8px; align-items: center; }
+    .history-rank { font-size: 16px; font-weight: 900; min-width: 28px; text-align: center; }
+    .rank-SS { color: #ffe66d; } .rank-S { color: #ffcc00; } .rank-A { color: #00e676; }
+    .rank-B { color: #40c4ff; } .rank-C { color: #d500f9; } .rank-D { color: #ff5252; } .rank-F { color: #ff1744; }
+    .hint { font-size: 11px; color: #888; text-align: center; }
+
+    @media (max-width: 780px) {
+      #sidebar, #rightStack { width: 100%; max-width: 520px; }
+      #touchPad { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Màn hình chọn chế độ khi mới vào -->
+  <div id="modePicker">
+    <h1>NEON PULSE</h1>
+    <p>Chọn chế độ trước khi vào chơi</p>
+    <div class="mode-cards">
+      <div class="mode-card" id="pickSoloBtn">
+        <strong style="color:#00f0ff;">Chơi 1 mình (Solo)</strong>
+        <span>Tự chọn phím, độ khó, mod, nhạc MP3 và luyện tập cá nhân như cũ.</span>
+      </div>
+      <div class="mode-card mp" id="pickMpBtn">
+        <strong style="color:#ff2a85;">Chơi Multiplayer</strong>
+        <span>Tạo link mời bạn bè, chia đôi màn hình đối xứng, countdown 3-2-1-GO, có giao diện điện thoại.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Giao diện game chính -->
+  <div id="appShell">
+    <div id="roomBar">
+      <button type="button" id="backToPickerBtn">Đổi chế độ</button>
+      <span class="room-badge" id="connStatus">Solo</span>
+      <span class="room-badge host-badge" id="hostBadge" style="display:none;">Chủ phòng</span>
+
+      <span id="mpControls" style="display:none; flex-wrap:wrap; gap:8px; align-items:center; flex:1; justify-content:center;">
+        <button type="button" class="accent" id="createRoomBtn">Tạo phòng & Link</button>
+        <input type="text" id="inviteLinkInput" readonly placeholder="Bấm Tạo phòng để lấy link mời...">
+        <button type="button" id="copyLinkBtn">Copy link</button>
+        <button type="button" class="gold" id="transferHostBtn" disabled>Trao quyền chủ phòng</button>
+      </span>
+
+      <button type="button" id="toggleTouchBtn">Touch UI</button>
+    </div>
+
+    <div id="mainLayout">
+      <div id="sidebar" class="panel">
+        <h1>NEON PULSE</h1>
+
+        <div class="control-group">
+          <label for="laneSelect">Số phím chơi</label>
+          <select id="laneSelect">
+            <option value="4" selected>4 Phím</option>
+            <option value="5">5 Phím</option>
+            <option value="6">6 Phím</option>
+            <option value="8">8 Phím</option>
+            <option value="10">10 Phím</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="levelSelect">Độ khó (Level)</label>
+          <select id="levelSelect">
+            <option value="1">Lv.1 - Dễ nhất</option>
+            <option value="2">Lv.2 - Dễ</option>
+            <option value="3" selected>Lv.3 - TB (Có nốt dài)</option>
+            <option value="4">Lv.4 - Khó (Đôi + dài)</option>
+            <option value="5">Lv.5 - Siêu khó</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="row" style="justify-content:space-between;">
+            <label style="flex:0 0 auto;">Mod khó</label>
+            <span id="modSummary" style="font-size:11px;color:#ffd700;">×1.00</span>
+          </div>
+          <div id="modsGrid">
+            <button type="button" class="mod-btn" data-mod="DT"><span>DT</span><span class="mod-mult">×1.12</span></button>
+            <button type="button" class="mod-btn" data-mod="HD"><span>HD</span><span class="mod-mult">×1.06</span></button>
+            <button type="button" class="mod-btn" data-mod="HR"><span>HR</span><span class="mod-mult">×1.10</span></button>
+            <button type="button" class="mod-btn" data-mod="FL"><span>FL</span><span class="mod-mult">×1.12</span></button>
+            <button type="button" class="mod-btn" data-mod="SD"><span>SD</span><span class="mod-mult">×1.00</span></button>
+          </div>
+        </div>
+
+        <!-- Quyền chủ phòng: chọn bài (MP3/Map) & đặt thời gian bài hát -->
+        <div class="control-group" id="hostSongGroup">
+          <label>Thời gian bài hát (giây)</label>
+          <div class="row">
+            <select id="modeSelect">
+              <option value="timed" selected>Theo thời gian</option>
+              <option value="endless">Vô hạn</option>
+            </select>
+            <input id="durationInput" type="number" min="10" max="600" value="45">
+          </div>
+          <label style="margin-top:4px;">Chọn bài (MP3/WAV)</label>
+          <label class="checkbox-label"><input type="checkbox" id="bgmToggle" checked> Nhạc Synthwave mặc định</label>
+          <input type="file" id="audioFileInput" accept="audio/*" style="font-size:11px;color:#bbb;">
+          <div class="row" id="sensitivityRow" style="display:none;">
+            <select id="sensitivitySelect" style="font-size:11px;">
+              <option value="1.15">Dày nốt</option>
+              <option value="1.35" selected>Vừa phải</option>
+              <option value="1.6">Thưa nốt</option>
+            </select>
+            <button type="button" class="mini-danger" id="clearAudioBtn">Bỏ</button>
+          </div>
+          <span id="beatStatus" class="hint" style="color:#00ffaa;"></span>
+        </div>
+
+        <div class="control-group">
+          <label for="instrumentSelect">Tiếng phím</label>
+          <select id="instrumentSelect">
+            <option value="synth" selected>Synth</option>
+            <option value="drums">Trống</option>
+            <option value="piano">Đàn</option>
+            <option value="mute">Tắt tiếng</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Đổi phím</label>
+          <div id="keybinds"></div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="primary" id="startBtn">Bắt đầu</button>
+          <button type="button" class="pause" id="pauseBtn" disabled>Tạm dừng</button>
+        </div>
+        <p class="hint" id="statusMsg">Esc / P để tạm dừng</p>
+      </div>
+
+      <div id="gameArea">
+        <div id="splitHud">
+          <div class="player-hud self">
+            <div class="hud-row">
+              <span id="selfLabel">BẠN</span>
+              <span id="selfTimer">45s</span>
+            </div>
+            <div class="hud-row">
+              <span>Score: <b id="selfScore">0</b></span>
+              <span>Combo: <b id="selfCombo">0</b></span>
+              <span id="selfAcc">100.00%</span>
+            </div>
+            <div class="hp-wrap"><div class="hp-fill" id="selfHpBar"></div></div>
+          </div>
+
+          <div class="player-hud peer" id="peerHudCard" style="display:none;">
+            <div class="hud-row">
+              <span id="peerLabel">ĐỐI THỦ (PHẢI)</span>
+              <span id="peerState">Chờ vào phòng</span>
+            </div>
+            <div class="hud-row">
+              <span>Score: <b id="peerScore">0</b></span>
+              <span>Combo: <b id="peerCombo">0</b></span>
+              <span id="peerAcc">100.00%</span>
+            </div>
+            <div class="hp-wrap"><div class="hp-fill" id="peerHpBar"></div></div>
+          </div>
+        </div>
+
+        <div id="stageWrap">
+          <canvas id="gameCanvas" width="460" height="580"></canvas>
+          <div id="countdownOverlay">3</div>
+        </div>
+
+        <div id="touchPad"></div>
+      </div>
+
+      <div id="rightStack">
+        <div class="panel" id="hostMapPanel">
+          <h2><span>Map đã lưu</span><button type="button" class="mini-danger" id="clearMapsBtn">Xóa</button></h2>
+          <div id="mapList" class="scroll-box"></div>
+        </div>
+        <div class="panel">
+          <h2><span>Lịch sử chơi</span><button type="button" class="mini-danger" id="clearHistoryBtn">Xóa</button></h2>
+          <div id="historyList" class="scroll-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="relinkInput" accept="audio/*" style="display:none;">
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYgablhZFSMmL7aSvanN79tYRHlT26HEw",
+      authDomain: "rythm-game-3f35d.firebaseapp.com",
+      databaseURL: "https://rythm-game-3f35d-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "rythm-game-3f35d",
+      storageBucket: "rythm-game-3f35d.firebasestorage.app",
+      messagingSenderId: "915238789150",
+      appId: "1:915238789150:web:b261271a3725c56fe8ce0f",
+      measurementId: "G-BZ1EJESRFJ"
+    };
+
+    let db = null;
+    try { db = getDatabase(initializeApp(firebaseConfig)); } catch (e) { console.warn(e); }
+
+    const modePicker = document.getElementById("modePicker");
+    const appShell = document.getElementById("appShell");
+    const pickSoloBtn = document.getElementById("pickSoloBtn");
+    const pickMpBtn = document.getElementById("pickMpBtn");
+    const backToPickerBtn = document.getElementById("backToPickerBtn");
+    const mpControls = document.getElementById("mpControls");
+    const hostBadge = document.getElementById("hostBadge");
+    const transferHostBtn = document.getElementById("transferHostBtn");
+    const hostSongGroup = document.getElementById("hostSongGroup");
+    const hostMapPanel = document.getElementById("hostMapPanel");
+    const splitHud = document.getElementById("splitHud");
+    const peerHudCard = document.getElementById("peerHudCard");
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const countdownOverlay = document.getElementById("countdownOverlay");
+    const touchPad = document.getElementById("touchPad");
+    const connStatus = document.getElementById("connStatus");
+    const createRoomBtn = document.getElementById("createRoomBtn");
+    const inviteLinkInput = document.getElementById("inviteLinkInput");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const toggleTouchBtn = document.getElementById("toggleTouchBtn");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const laneSelect = document.getElementById("laneSelect");
+    const levelSelect = document.getElementById("levelSelect");
+    const modeSelect = document.getElementById("modeSelect");
+    const durationInput = document.getElementById("durationInput");
+    const instrumentSelect = document.getElementById("instrumentSelect");
+    const bgmToggle = document.getElementById("bgmToggle");
+    const audioFileInput = document.getElementById("audioFileInput");
+    const relinkInput = document.getElementById("relinkInput");
+    const clearAudioBtn = document.getElementById("clearAudioBtn");
+    const sensitivityRow = document.getElementById("sensitivityRow");
+    const sensitivitySelect = document.getElementById("sensitivitySelect");
+    const beatStatus = document.getElementById("beatStatus");
+    const keybindsEl = document.getElementById("keybinds");
+    const statusMsg = document.getElementById("statusMsg");
+    const mapListEl = document.getElementById("mapList");
+    const historyListEl = document.getElementById("historyList");
+    const modSummary = document.getElementById("modSummary");
+
+    const selfLabel = document.getElementById("selfLabel");
+    const selfScoreEl = document.getElementById("selfScore");
+    const selfComboEl = document.getElementById("selfCombo");
+    const selfAccEl = document.getElementById("selfAcc");
+    const selfTimerEl = document.getElementById("selfTimer");
+    const selfHpBar = document.getElementById("selfHpBar");
+
+    const peerLabel = document.getElementById("peerLabel");
+    const peerState = document.getElementById("peerState");
+    const peerScoreEl = document.getElementById("peerScore");
+    const peerComboEl = document.getElementById("peerCombo");
+    const peerAccEl = document.getElementById("peerAcc");
+    const peerHpBar = document.getElementById("peerHpBar");
+
+    const HISTORY_KEY = "neonpulse_history";
+    const MAPS_KEY = "neonpulse_maps";
+    const MOD_MULTS = { DT: 1.12, HD: 1.06, HR: 1.10, FL: 1.12, SD: 1.00 };
+    const activeMods = new Set();
+
+    const DEFAULT_KEYS = {
+      4: ["d", "f", "j", "k"],
+      5: ["d", "f", " ", "j", "k"],
+      6: ["s", "d", "f", "j", "k", "l"],
+      8: ["a", "s", "d", "f", "j", "k", "l", ";"],
+      10: ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"]
+    };
+    const LEVELS = {
+      1: { bpm: 80,  speed: 270, chordChance: 0.0,  holdChance: 0.0,  window: 0.22, minBeatGap: 0.45 },
+      2: { bpm: 105, speed: 345, chordChance: 0.0,  holdChance: 0.0,  window: 0.20, minBeatGap: 0.36 },
+      3: { bpm: 130, speed: 430, chordChance: 0.12, holdChance: 0.25, window: 0.18, minBeatGap: 0.28 },
+      4: { bpm: 155, speed: 510, chordChance: 0.25, holdChance: 0.32, window: 0.16, minBeatGap: 0.22 },
+      5: { bpm: 185, speed: 600, chordChance: 0.35, holdChance: 0.38, window: 0.14, minBeatGap: 0.16 }
+    };
+    const LANE_COLORS = ["#ff2a85", "#ff7b00", "#ffd700", "#00ffaa", "#00f0ff", "#00f0ff", "#00ffaa", "#ffd700", "#ff7b00", "#ff2a85"];
+    const SCALE_FREQS = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25];
+    const BASS_LINE = [110.00, 87.31, 130.81, 98.00];
+    const HIT_LINE_Y = 505;
+
+    const playerId = "p_" + Math.random().toString(36).slice(2, 8);
+    let appMode = "picker"; // "solo" | "mp"
+    let roomId = new URLSearchParams(location.search).get("room") || null;
+    let isHost = false;
+    let peerId = null;
+    let peerData = null;
+    let peerPressFlash = [];
+    let lastRemoteStartAt = 0;
+
+    let audioCtx = null;
+    let customAudio = null, customAudioUrl = null, customAudioBuffer = null;
+    let activeMapId = null, relinkTargetMapId = null;
+    let detectedBeats = [], beatCursor = 0;
+
+    let isCountingDown = false, isPlaying = false, isPaused = false;
+    let startTime = 0, pausedAtGameTime = 0, timeScale = 1;
+    let score = 0, combo = 0, hp = 100;
+    let notes = [], nextSpawnTime = 0, bgmStep = 0, nextBgmTime = 0;
+    let playMode = "timed", targetDuration = 45;
+    let stats = { perfect: 0, great: 0, good: 0, miss: 0 };
+
+    let numLanes = 4, activeKeys = [], keyPressed = [], laneBusyUntil = [];
+    let currentLevel = LEVELS[3], listeningLane = -1;
+    let feedbackText = "", feedbackColor = "#fff", feedbackTimer = 0, lastFrameTime = 0, lastSyncTs = 0;
+
+    function applyModeUI() {
+      const isMp = appMode === "mp";
+      modePicker.style.display = appMode === "picker" ? "flex" : "none";
+      appShell.style.display = appMode === "picker" ? "none" : "flex";
+
+      mpControls.style.display = isMp ? "flex" : "none";
+      peerHudCard.style.display = isMp ? "flex" : "none";
+      splitHud.classList.toggle("solo-hud", !isMp);
+      selfLabel.textContent = isMp ? "BẠN (TRÁI)" : "BẠN";
+
+      const canEditSong = !isMp || !roomId || isHost;
+      hostSongGroup.classList.toggle("host-locked", !canEditSong);
+      hostMapPanel.classList.toggle("host-locked", !canEditSong);
+      hostBadge.style.display = (isMp && roomId && isHost) ? "inline-block" : "none";
+      transferHostBtn.disabled = !(isMp && roomId && isHost && peerId);
+      startBtn.textContent = isMp ? (isHost ? "Bắt đầu (3-2-1)" : "Chờ chủ phòng") : "Bắt đầu";
+      startBtn.disabled = isMp && roomId && !isHost;
+
+      canvas.width = isMp ? 760 : Math.max(400, numLanes * 68);
+      if (!isMp) connStatus.textContent = "Solo";
+    }
+
+    pickSoloBtn.addEventListener("click", () => { appMode = "solo"; applyModeUI(); });
+    pickMpBtn.addEventListener("click", () => {
+      appMode = "mp";
+      applyModeUI();
+      if (roomId) connectRoom(roomId, false);
+    });
+    backToPickerBtn.addEventListener("click", () => {
+      isPlaying = false; isCountingDown = false;
+      if (customAudio) customAudio.pause();
+      appMode = "picker"; applyModeUI();
+    });
+
+    function getScoreMultiplier() {
+      let m = 1; activeMods.forEach(x => { m *= MOD_MULTS[x] || 1; }); return m;
+    }
+    function updateModSummary() {
+      const list = Array.from(activeMods);
+      modSummary.textContent = list.length ? `${list.join("+")} ×${getScoreMultiplier().toFixed(2)}` : "×1.00";
+    }
+    document.querySelectorAll(".mod-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (isPlaying || isCountingDown) return;
+        const m = btn.dataset.mod;
+        activeMods.has(m) ? activeMods.delete(m) : activeMods.add(m);
+        btn.classList.toggle("active"); updateModSummary();
+        if (appMode === "mp" && roomId && isHost) syncHostConfig();
+      });
+    });
+
+    function formatKey(k) { return k === " " ? "SPACE" : k.toUpperCase(); }
+    function formatDuration(sec) { const s = Math.max(0, Math.round(sec)); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`; }
+    function getAccuracy() {
+      const t = stats.perfect + stats.great + stats.good + stats.miss;
+      return t ? ((stats.perfect * 300 + stats.great * 200 + stats.good * 100) / (t * 300)) * 100 : 100;
+    }
+    function getRank(acc, failed = false) {
+      if (failed) return "F";
+      if (acc >= 99.99 && !stats.miss && !stats.great && !stats.good) return "SS";
+      if (acc >= 95) return "S"; if (acc >= 90) return "A"; if (acc >= 80) return "B"; if (acc >= 70) return "C"; return "D";
+    }
+
+    // --- FIREBASE MULTIPLAYER + TRAO QUYỀN CHỦ PHÒNG ---
+    function buildInviteUrl(id) { const u = new URL(location.href); u.searchParams.set("room", id); return u.toString(); }
+
+    function syncHostConfig(songName = null) {
+      if (!db || !roomId || !isHost) return;
+      const cfg = {
+        duration: Math.max(10, Math.min(600, parseInt(durationInput.value) || 45)),
+        mode: modeSelect.value,
+        mods: Array.from(activeMods),
+        beats: detectedBeats.slice(0, 1200)
+      };
+      if (songName) cfg.songName = songName;
+      update(ref(db, `rooms/${roomId}`), { config: cfg }).catch(() => {});
+    }
+
+    function connectRoom(id, createNew = false) {
+      if (!db) { connStatus.textContent = "Thiếu DB"; return; }
+      roomId = id;
+      inviteLinkInput.value = buildInviteUrl(id);
+      const roomRef = ref(db, `rooms/${id}`);
+      const meRef = ref(db, `rooms/${id}/players/${playerId}`);
+
+      if (createNew) {
+        isHost = true;
+        set(roomRef, {
+          host: playerId,
+          status: "waiting",
+          startAt: 0,
+          config: {
+            duration: parseInt(durationInput.value) || 45,
+            mode: modeSelect.value,
+            mods: Array.from(activeMods),
+            beats: []
+          }
+        });
+      }
+      set(meRef, { name: createNew ? "Chủ phòng" : "Người chơi", score: 0, combo: 0, acc: 100, hp: 100, pressedLane: -1, finished: false, online: true });
+      onDisconnect(meRef).update({ online: false });
+      connStatus.textContent = `Phòng: ${id}`;
+
+      onValue(roomRef, (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        isHost = val.host === playerId;
+
+        if (!isHost && val.config && !isPlaying && !isCountingDown) {
+          durationInput.value = String(val.config.duration || 45);
+          modeSelect.value = val.config.mode || "timed";
+          activeMods.clear();
+          (val.config.mods || []).forEach(m => activeMods.add(m));
+          document.querySelectorAll(".mod-btn").forEach(b => b.classList.toggle("active", activeMods.has(b.dataset.mod)));
+          updateModSummary();
+          if (Array.isArray(val.config.beats) && val.config.beats.length) {
+            detectedBeats = val.config.beats;
+            beatStatus.textContent = `Chủ phòng chọn: ${val.config.songName || "MP3"} (${detectedBeats.length} nhịp)`;
+          }
+        }
+
+        if (val.status === "countdown" && val.startAt && val.startAt !== lastRemoteStartAt) {
+          lastRemoteStartAt = val.startAt;
+          runSynchronizedCountdown(val.startAt);
+        }
+
+        const players = val.players || {};
+        const peerEntry = Object.entries(players).find(([pid, p]) => pid !== playerId && p && p.online !== false);
+        if (peerEntry) {
+          const [pid, p] = peerEntry;
+          peerId = pid; peerData = p;
+          peerLabel.textContent = `${p.name || "ĐỐI THỦ"} (PHẢI)`;
+          peerState.textContent = p.finished ? "Xong" : "Online";
+          peerScoreEl.textContent = (p.score || 0).toLocaleString();
+          peerComboEl.textContent = p.combo || 0;
+          peerAccEl.textContent = `${Number(p.acc ?? 100).toFixed(2)}%`;
+          peerHpBar.style.width = `${Math.max(0, Math.min(100, p.hp ?? 100))}%`;
+          if (typeof p.pressedLane === "number" && p.pressedLane >= 0) peerPressFlash[p.pressedLane] = performance.now();
+        } else {
+          peerId = null; peerData = null;
+          peerLabel.textContent = "ĐỐI THỦ (PHẢI)"; peerState.textContent = "Chờ vào phòng";
+        }
+        applyModeUI();
+      });
+    }
+
+    createRoomBtn.addEventListener("click", () => connectRoom(Math.random().toString(36).slice(2, 8).toUpperCase(), true));
+    copyLinkBtn.addEventListener("click", async () => {
+      if (!inviteLinkInput.value) return;
+      try { await navigator.clipboard.writeText(inviteLinkInput.value); statusMsg.textContent = "Đã copy link mời!"; }
+      catch { inviteLinkInput.select(); document.execCommand("copy"); }
+    });
+    transferHostBtn.addEventListener("click", () => {
+      if (!db || !roomId || !isHost || !peerId) return;
+      update(ref(db, `rooms/${roomId}`), { host: peerId });
+      statusMsg.textContent = "Đã trao quyền chủ phòng!";
+    });
+    toggleTouchBtn.addEventListener("click", () => {
+      touchPad.style.display = getComputedStyle(touchPad).display === "flex" ? "none" : "flex";
+    });
+
+    function syncSelfState(pressedLane = -1, finished = false) {
+      if (appMode !== "mp" || !db || !roomId) return;
+      update(ref(db, `rooms/${roomId}/players/${playerId}`), {
+        score, combo, acc: Number(getAccuracy().toFixed(2)), hp: Math.round(hp), pressedLane, finished, online: true
+      }).catch(() => {});
+    }
+
+    // --- NHẠC CỤ & BEAT ---
+    function playLaneInstrument(laneIndex, isHold = false) {
+      const inst = instrumentSelect.value;
+      if (!audioCtx || isPaused || inst === "mute") return;
+      const now = audioCtx.currentTime;
+      const freq = SCALE_FREQS[laneIndex % SCALE_FREQS.length];
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = inst === "piano" ? "triangle" : (inst === "drums" ? "square" : "sine");
+      o.frequency.setValueAtTime(inst === "drums" ? 160 + laneIndex * 90 : freq, now);
+      g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + (isHold ? 0.25 : 0.1));
+      o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.26);
+    }
+
+    function loadMaps() { try { return JSON.parse(localStorage.getItem(MAPS_KEY)) || []; } catch { return []; } }
+    function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
+    function renderMaps() {
+      const maps = loadMaps();
+      mapListEl.innerHTML = maps.length ? maps.map(m => `
+        <div class="map-card ${activeMapId === m.id ? "active" : ""}">
+          <div style="font-weight:700;">${m.name}</div>
+          <div style="display:flex;justify-content:space-between;color:#aaa;"><span>${m.beats.length} nhịp</span><span class="rank-${m.lastRank || "D"}">${m.lastRank || "-"}</span></div>
+          <div class="row">
+            <button type="button" onclick="selectSavedMap('${m.id}')">Nạp</button>
+            <button type="button" onclick="relinkMapAudio('${m.id}')">Gắn MP3</button>
+          </div>
+        </div>
+      `).join("") : '<div class="hint">Chưa có map</div>';
+    }
+    window.selectSavedMap = (id) => {
+      const m = loadMaps().find(x => x.id === id); if (!m) return;
+      activeMapId = m.id; detectedBeats = [...m.beats]; beatStatus.textContent = `Đã nạp ${detectedBeats.length} nhịp`;
+      renderMaps(); if (appMode === "mp" && isHost) syncHostConfig(m.name);
+    };
+    window.relinkMapAudio = (id) => { relinkTargetMapId = id; relinkInput.click(); };
+    relinkInput.addEventListener("change", async (e) => {
+      if (e.target.files[0] && relinkTargetMapId) await attachAudioFile(e.target.files[0], relinkTargetMapId, false);
+      relinkTargetMapId = null; relinkInput.value = "";
+    });
+    document.getElementById("clearMapsBtn").addEventListener("click", () => { localStorage.removeItem(MAPS_KEY); renderMaps(); });
+
+    function saveHistoryRecord(playedSeconds, acc, rank, failed) {
+      const h = loadHistory();
+      h.unshift({ score, acc: Number(acc.toFixed(2)), rank, failed, playedSeconds: Math.round(playedSeconds), lanes: numLanes, level: levelSelect.value, mods: Array.from(activeMods), date: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) });
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 40))); renderHistory();
+    }
+    function renderHistory() {
+      const h = loadHistory();
+      historyListEl.innerHTML = h.length ? h.map(it => `
+        <div class="history-item">
+          <div class="history-rank rank-${it.rank}">${it.rank}</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;font-weight:700;"><span style="color:#00ffaa;">${it.score.toLocaleString()}</span><span>${it.acc.toFixed(2)}%</span></div>
+            <div style="color:#aaa;">${it.lanes}K • Lv.${it.level} ${it.mods?.length ? "• " + it.mods.join("+") : ""}</div>
+          </div>
+        </div>
+      `).join("") : '<div class="hint">Chưa có lịch sử</div>';
+    }
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => { localStorage.removeItem(HISTORY_KEY); renderHistory(); });
+
+    function analyzeBeatsFromBuffer(audioBuffer, thresholdMult = 1.35, minGap = 0.25) {
+      const sr = audioBuffer.sampleRate, data = audioBuffer.getChannelData(0), win = 1024, energies = [];
+      for (let i = 0; i < data.length; i += win) {
+        let s = 0, e = Math.min(i + win, data.length); for (let j = i; j < e; j++) s += data[j] * data[j]; energies.push(s / (e - i));
+      }
+      const localWin = Math.round((sr / win) * 1.0), beats = []; let last = -minGap;
+      for (let i = 0; i < energies.length; i++) {
+        const st = Math.max(0, i - Math.floor(localWin / 2)), en = Math.min(energies.length, i + Math.floor(localWin / 2));
+        let avg = 0; for (let j = st; j < en; j++) avg += energies[j]; avg /= (en - st);
+        const t = (i * win) / sr;
+        if (t >= 0.8 && energies[i] > avg * thresholdMult && energies[i] > 0.004 && t - last >= minGap) { beats.push(t); last = t; }
+      }
+      return beats;
+    }
+
+    async function attachAudioFile(file, forceMapId = null, shouldSave = true) {
+      if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+      customAudioUrl = URL.createObjectURL(file); customAudio = new Audio(customAudioUrl); customAudio.volume = 0.65;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      customAudioBuffer = await audioCtx.decodeAudioData(await file.arrayBuffer());
+      detectedBeats = analyzeBeatsFromBuffer(customAudioBuffer, parseFloat(sensitivitySelect.value), LEVELS[levelSelect.value].minBeatGap);
+      durationInput.value = String(Math.max(10, Math.min(600, Math.floor(customAudioBuffer.duration))));
+      if (shouldSave) {
+        const maps = loadMaps(), id = `map_${Date.now()}`;
+        maps.unshift({ id, name: file.name, duration: customAudioBuffer.duration, beats: detectedBeats.slice(0, 1200), level: parseInt(levelSelect.value) });
+        localStorage.setItem(MAPS_KEY, JSON.stringify(maps.slice(0, 30))); activeMapId = id;
+      } else if (forceMapId) activeMapId = forceMapId;
+      sensitivityRow.style.display = "flex"; beatStatus.textContent = `${detectedBeats.length} nhịp sẵn sàng`;
+      renderMaps();
+      if (appMode === "mp" && isHost) syncHostConfig(file.name);
+    }
+    audioFileInput.addEventListener("change", async (e) => { if (e.target.files[0]) await attachAudioFile(e.target.files[0]); });
+    clearAudioBtn.addEventListener("click", () => { if (customAudio) { customAudio.pause(); customAudio = null; } audioFileInput.value = ""; sensitivityRow.style.display = "none"; beatStatus.textContent = ""; });
+    durationInput.addEventListener("change", () => { if (appMode === "mp" && isHost) syncHostConfig(); });
+    modeSelect.addEventListener("change", () => { if (appMode === "mp" && isHost) syncHostConfig(); });
+
+    // --- KEYBINDS & TOUCH ---
+    function loadKeysForMode(lanes) {
+      try { const s = JSON.parse(localStorage.getItem(`neonpulse_keys_${lanes}`)); if (Array.isArray(s) && s.length === lanes) return s; } catch {}
+      return [...DEFAULT_KEYS[lanes]];
+    }
+    function applyLaneMode(lanes) {
+      numLanes = parseInt(lanes); activeKeys = loadKeysForMode(numLanes);
+      keyPressed = new Array(numLanes).fill(false); laneBusyUntil = new Array(numLanes).fill(0); peerPressFlash = new Array(numLanes).fill(0);
+      if (appMode === "solo") canvas.width = Math.max(400, numLanes * 68);
+      renderKeybindUI(); renderTouchPad();
+    }
+    function renderKeybindUI() {
+      keybindsEl.innerHTML = "";
+      activeKeys.forEach((k, i) => {
+        const row = document.createElement("div"); row.className = "key-item";
+        const lbl = document.createElement("span"); lbl.textContent = `L${i + 1}`; lbl.style.color = LANE_COLORS[i];
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "key-btn" + (listeningLane === i ? " listening" : "");
+        btn.textContent = listeningLane === i ? "..." : formatKey(k);
+        btn.onclick = () => { if (!isPlaying) { listeningLane = i; renderKeybindUI(); } };
+        row.append(lbl, btn); keybindsEl.appendChild(row);
+      });
+    }
+    function renderTouchPad() {
+      touchPad.innerHTML = "";
+      for (let i = 0; i < numLanes; i++) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "touch-key"; b.style.borderColor = LANE_COLORS[i];
+        b.innerHTML = `<span>${formatKey(activeKeys[i])}</span><small style="font-size:10px;color:#aaa;">L${i + 1}</small>`;
+        const down = (ev) => { ev.preventDefault(); b.classList.add("active"); handleLanePress(i); };
+        const up = (ev) => { ev.preventDefault(); b.classList.remove("active"); handleLaneRelease(i); };
+        b.addEventListener("pointerdown", down); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
+        touchPad.appendChild(b);
+      }
+    }
+
+    // --- COUNTDOWN & GAMEPLAY ---
+    function getGameTime() { return isPaused ? pausedAtGameTime : (audioCtx ? (audioCtx.currentTime - startTime) * timeScale : 0); }
+
+    function runSynchronizedCountdown(targetEpochMs) {
+      if (isCountingDown) return;
+      isCountingDown = true; countdownOverlay.style.display = "flex";
+      const tick = () => {
+        const rem = targetEpochMs - Date.now();
+        if (rem > 2000) countdownOverlay.textContent = "3";
+        else if (rem > 1000) countdownOverlay.textContent = "2";
+        else if (rem > 0) countdownOverlay.textContent = "1";
+        else { countdownOverlay.textContent = "GO!"; setTimeout(() => { countdownOverlay.style.display = "none"; }, 450); isCountingDown = false; beginGameplay(); return; }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function triggerStart() {
+      if (appMode === "mp" && roomId) {
+        if (!isHost) return;
+        syncHostConfig();
+        const startAt = Date.now() + 3100;
+        update(ref(db, `rooms/${roomId}`), { status: "countdown", startAt });
+        runSynchronizedCountdown(startAt);
+      } else {
+        runSynchronizedCountdown(Date.now() + 3000);
+      }
+    }
+
+    function beginGameplay() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      currentLevel = LEVELS[levelSelect.value]; timeScale = activeMods.has("DT") ? 1.35 : 1.0;
+      if (customAudio) { customAudio.playbackRate = timeScale; customAudio.currentTime = 0; customAudio.play().catch(() => {}); }
+      playMode = modeSelect.value; targetDuration = Math.max(10, Math.min(600, parseInt(durationInput.value) || 45));
+      score = 0; combo = 0; hp = 100; stats = { perfect: 0, great: 0, good: 0, miss: 0 };
+      notes = []; laneBusyUntil = new Array(numLanes).fill(0); nextSpawnTime = 1.4; beatCursor = 0; bgmStep = 0; nextBgmTime = 0.2;
+      startTime = audioCtx.currentTime; pausedAtGameTime = 0; isPlaying = true; isPaused = false;
+      pauseBtn.disabled = false; pauseBtn.textContent = "Tạm dừng"; pauseBtn.classList.remove("paused");
+      syncSelfState(-1, false); lastFrameTime = performance.now(); requestAnimationFrame(gameLoop);
+    }
+
+    function togglePause() {
+      if (!isPlaying) return;
+      if (!isPaused) { isPaused = true; pausedAtGameTime = getGameTime(); if (customAudio) customAudio.pause(); pauseBtn.textContent = "Tiếp tục"; pauseBtn.classList.add("paused"); }
+      else { isPaused = false; startTime = audioCtx.currentTime - pausedAtGameTime / timeScale; if (customAudio) { customAudio.playbackRate = timeScale; customAudio.currentTime = pausedAtGameTime; customAudio.play().catch(() => {}); } pauseBtn.textContent = "Tạm dừng"; pauseBtn.classList.remove("paused"); lastFrameTime = performance.now(); requestAnimationFrame(gameLoop); }
+    }
+
+    function spawnBeatAt(time, customHold = 0) {
+      const free = []; for (let i = 0; i < numLanes; i++) if (time >= laneBusyUntil[i]) free.push(i);
+      if (!free.length) return;
+      const lane = free[Math.floor(Math.random() * free.length)];
+      const dur = (currentLevel.holdChance > 0 && Math.random() < currentLevel.holdChance) ? (customHold > 0 ? Math.min(customHold, 1.8) : (60 / currentLevel.bpm)) : 0;
+      notes.push({ time, lane, duration: dur, hit: false, holding: false, completed: false, missed: false });
+      laneBusyUntil[lane] = time + dur + 0.18;
+    }
+
+    function updateSpawner(t) {
+      const look = 3.0;
+      if (detectedBeats.length) {
+        while (beatCursor < detectedBeats.length && detectedBeats[beatCursor] < t + look) {
+          const bt = detectedBeats[beatCursor];
+          const hold = (currentLevel.holdChance > 0 && beatCursor + 1 < detectedBeats.length && detectedBeats[beatCursor + 1] - bt >= 0.75) ? detectedBeats[beatCursor + 1] - bt - 0.16 : 0;
+          spawnBeatAt(bt, hold); beatCursor++;
+        }
+        return;
+      }
+      const step = 60 / currentLevel.bpm;
+      while (nextSpawnTime < t + look) { spawnBeatAt(nextSpawnTime, 0); nextSpawnTime += step; }
+    }
+
+    function updateBgmScheduler(t) {
+      if (!bgmToggle.checked || customAudio) return;
+      const half = (60 / currentLevel.bpm) / 2;
+      while (nextBgmTime < t + 0.25) {
+        const at = startTime + nextBgmTime / timeScale;
+        const b = audioCtx.createOscillator(), bg = audioCtx.createGain();
+        b.type = "sawtooth"; b.frequency.setValueAtTime(BASS_LINE[Math.floor(bgmStep / 8) % BASS_LINE.length], at);
+        bg.gain.setValueAtTime(0.05, at); bg.gain.exponentialRampToValueAtTime(0.001, at + half / timeScale);
+        b.connect(bg); bg.connect(audioCtx.destination); b.start(at); b.stop(at + half / timeScale + 0.02);
+        bgmStep++; nextBgmTime += half;
+      }
+    }
+
+    function triggerMiss(n, t) {
+      n.missed = true; n.holding = false; combo = 0; stats.miss++;
+      hp = Math.max(0, hp - (activeMods.has("SD") ? 100 : (activeMods.has("HR") ? 26 : 18)));
+      feedbackText = "MISS"; feedbackColor = "#ff4444"; feedbackTimer = 0.35;
+      if (hp <= 0) finishGame("FAILED!", "#ff1744", t, true);
+    }
+    function addScore(pts, label, color, stat, hpGain) {
+      combo++; score += Math.round((pts + combo * 5) * getScoreMultiplier()); stats[stat]++; hp = Math.min(100, hp + hpGain);
+      feedbackText = label; feedbackColor = color; feedbackTimer = 0.35;
+    }
+    function finishGame(title, color, playedSec, failed) {
+      isPlaying = false; pauseBtn.disabled = true; if (customAudio) { customAudio.pause(); customAudio.playbackRate = 1; }
+      const acc = getAccuracy(), rank = getRank(acc, failed);
+      saveHistoryRecord(playedSec, acc, rank, failed); syncSelfState(-1, true);
+      statusMsg.textContent = `${title} • Rank ${rank} (${acc.toFixed(2)}%)`; applyModeUI();
+    }
+
+    function handleLanePress(laneIndex) {
+      keyPressed[laneIndex] = true; if (!isPlaying || isPaused) return;
+      const t = getGameTime(), win = activeMods.has("HR") ? currentLevel.window * 0.72 : currentLevel.window;
+      let best = null, bestDiff = Infinity;
+      for (const n of notes) if (n.lane === laneIndex && !n.hit && !n.missed) { const d = Math.abs(n.time - t); if (d < bestDiff) { bestDiff = d; best = n; } }
+      if (best && bestDiff <= win) {
+        best.hit = true; playLaneInstrument(laneIndex, best.duration > 0);
+        if (bestDiff <= win * 0.35) addScore(300, "PERFECT", "#00ffaa", "perfect", 4);
+        else if (bestDiff <= win * 0.7) addScore(150, "GREAT", "#00f0ff", "great", 2.5);
+        else addScore(50, "GOOD", "#ffd700", "good", 1);
+        if (best.duration > 0) best.holding = true; else best.completed = true;
+      }
+      syncSelfState(laneIndex, false);
+    }
+    function handleLaneRelease(laneIndex) {
+      keyPressed[laneIndex] = false; if (!isPlaying || isPaused) return;
+      const t = getGameTime(), win = activeMods.has("HR") ? currentLevel.window * 0.72 : currentLevel.window;
+      for (const n of notes) if (n.lane === laneIndex && n.holding && !n.completed && !n.missed) {
+        if (t >= n.time + n.duration - win) { n.completed = true; n.holding = false; addScore(150, "HOLD OK", "#00ffaa", "great", 3); } else triggerMiss(n, t);
+      }
+      syncSelfState(-1, false);
+    }
+
+    function drawHalfBoard(offsetX, width, isSelf, pressedArr, drawNotes) {
+      const lw = width / numLanes;
+      ctx.fillStyle = isSelf ? "#141428" : "#18122b"; ctx.fillRect(offsetX, 0, width, canvas.height);
+      for (let i = 0; i < numLanes; i++) {
+        const lx = offsetX + i * lw;
+        if (pressedArr[i]) { ctx.fillStyle = isSelf ? "rgba(0,240,255,0.18)" : "rgba(255,42,133,0.22)"; ctx.fillRect(lx, 0, lw, canvas.height); }
+        ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, canvas.height); ctx.stroke();
+        ctx.fillStyle = pressedArr[i] ? "#fff" : LANE_COLORS[i]; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(formatKey(activeKeys[i]), lx + lw / 2, HIT_LINE_Y + 34);
+      }
+      ctx.strokeStyle = isSelf ? "#00f0ff" : "#ff2a85"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(offsetX, HIT_LINE_Y); ctx.lineTo(offsetX + width, HIT_LINE_Y); ctx.stroke(); ctx.lineWidth = 1;
+      if (!drawNotes) return;
+
+      const t = getGameTime(), speed = currentLevel.speed * (activeMods.has("HR") ? 1.15 : 1) * (activeMods.has("DT") ? 1.2 : 1);
+      const win = activeMods.has("HR") ? currentLevel.window * 0.72 : currentLevel.window, pad = Math.min(5, lw * 0.12), nw = lw - pad * 2;
+      for (const n of notes) {
+        if (n.completed || n.missed) continue;
+        const diff = n.time - t, headY = HIT_LINE_Y - diff * speed;
+        if (!n.hit && diff < -win) { triggerMiss(n, t); if (!isPlaying) return; continue; }
+        if (n.holding && t >= n.time + n.duration) { n.completed = true; n.holding = false; addScore(150, "HOLD OK", "#00ffaa", "great", 3); continue; }
+        let alpha = 1;
+        if (activeMods.has("HD") && !n.holding) { const d = HIT_LINE_Y - headY; if (d < 190) alpha = Math.max(0, Math.min(1, (d - 65) / 125)); }
+        if (alpha <= 0.01 && !n.duration) continue;
+        const x = offsetX + n.lane * lw + pad; ctx.fillStyle = LANE_COLORS[n.lane]; ctx.globalAlpha = alpha;
+        if (n.duration > 0) { const tailY = HIT_LINE_Y - (n.time + n.duration - t) * speed, bot = n.holding ? HIT_LINE_Y : headY; ctx.fillRect(x + nw * 0.18, tailY, nw * 0.64, Math.max(0, bot - tailY)); ctx.fillRect(x, bot - 9, nw, 18); }
+        else ctx.fillRect(x, headY - 9, nw, 18);
+        ctx.globalAlpha = 1;
+      }
+      if (activeMods.has("FL")) {
+        const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        g.addColorStop(0, "rgba(5,5,14,0.94)"); g.addColorStop(0.68, "rgba(5,5,14,0.88)"); g.addColorStop(0.84, "rgba(5,5,14,0.1)");
+        ctx.fillStyle = g; ctx.fillRect(offsetX, 0, width, canvas.height);
+      }
+    }
+
+    function gameLoop(ts) {
+      if (!isPlaying || isPaused) return;
+      const dt = (ts - lastFrameTime) / 1000 || 0; lastFrameTime = ts; const t = getGameTime();
+      updateBgmScheduler(t); updateSpawner(t);
+      selfScoreEl.textContent = score.toLocaleString(); selfComboEl.textContent = combo;
+      selfAccEl.textContent = `${getAccuracy().toFixed(2)}%`; selfHpBar.style.width = `${Math.max(0, Math.min(100, hp))}%`;
+      selfTimerEl.textContent = playMode === "endless" ? "∞" : `${Math.max(0, Math.ceil(targetDuration - t))}s`;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (appMode === "mp") {
+        const halfW = canvas.width / 2;
+        drawHalfBoard(0, halfW, true, keyPressed, true);
+        const peerPressed = new Array(numLanes).fill(false);
+        if (peerData) for (let i = 0; i < numLanes; i++) if (ts - (peerPressFlash[i] || 0) < 120) peerPressed[i] = true;
+        drawHalfBoard(halfW, halfW, false, peerPressed, false);
+        ctx.fillStyle = "#2b2b4d"; ctx.fillRect(halfW - 2, 0, 4, canvas.height);
+      } else {
+        drawHalfBoard(0, canvas.width, true, keyPressed, true);
+      }
+
+      if (feedbackTimer > 0) { feedbackTimer -= dt; ctx.fillStyle = feedbackColor; ctx.font = "bold 26px sans-serif"; ctx.textAlign = "center"; ctx.fillText(feedbackText, (appMode === "mp" ? canvas.width / 4 : canvas.width / 2), 230); }
+      if (ts - lastSyncTs > 140) { lastSyncTs = ts; syncSelfState(-1, false); }
+      if (playMode === "timed" && t >= targetDuration) { finishGame("HOÀN THÀNH!", "#00f0ff", targetDuration, false); return; }
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === " ") e.preventDefault();
+      if (listeningLane !== -1) { const k = e.key.toLowerCase(), keys = loadKeysForMode(numLanes); keys[listeningLane] = k; localStorage.setItem(`neonpulse_keys_${numLanes}`, JSON.stringify(keys)); listeningLane = -1; applyLaneMode(numLanes); return; }
+      if ((e.key === "Escape" || e.key.toLowerCase() === "p") && isPlaying && !e.repeat) { togglePause(); return; }
+      const idx = activeKeys.indexOf(e.key.toLowerCase()); if (idx !== -1 && !e.repeat) handleLanePress(idx);
+    });
+    window.addEventListener("keyup", (e) => { const idx = activeKeys.indexOf(e.key.toLowerCase()); if (idx !== -1) handleLaneRelease(idx); });
+
+    laneSelect.addEventListener("change", (e) => applyLaneMode(e.target.value));
+    pauseBtn.addEventListener("click", togglePause);
+    startBtn.addEventListener("click", triggerStart);
+
+    applyLaneMode(laneSelect.value); updateModSummary(); renderMaps(); renderHistory();
+    if (roomId) { appMode = "mp"; applyModeUI(); connectRoom(roomId, false); }
+    else applyModeUI();
+  </script>
+</body>
+</html>

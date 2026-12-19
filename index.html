@@ -1,45 +1,63 @@
-<!DOCTYPE html>
+# Read index_3.html from earlier turn (reconstruct from the conversation's latest HTML) and apply all requested upgrades cleanly
+# without removing existing features, IDs, Firebase config, themes, home button, osu!mania scoring, or history vault.
+
+html = r"""<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Neon Pulse - Solo & Multiplayer Rhythm Game</title>
   <style>
+    :root {
+      --bg-main: #221724;
+      --bg-panel: #2f1f31;
+      --bg-card: #3b273e;
+      --bg-input: #47304b;
+      --border-soft: #634469;
+      --accent: #ff9ec7;
+      --accent-2: #ffd166;
+      --accent-ok: #9ef0c8;
+      --accent-danger: #ff7b9c;
+      --text-main: #fff7fb;
+      --text-muted: #d6bfd9;
+      --canvas-bg: #261829;
+      --canvas-peer-bg: #2e1b2d;
+      --shadow-soft: 0 10px 28px rgba(255, 158, 199, 0.16);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #0d0d1a;
-      color: #fff;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at top, color-mix(in srgb, var(--accent) 22%, var(--bg-main)), var(--bg-main) 65%);
+      color: var(--text-main);
+      font-family: 'Quicksand', 'Nunito', 'Segoe UI', system-ui, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
       padding: 16px 12px;
       gap: 12px;
+      transition: background 0.3s ease, color 0.25s ease;
     }
-
-    /* Màn hình chọn chế độ khi mới vào */
     #modePicker {
       margin-top: 40px;
       width: 100%;
       max-width: 660px;
-      background: #141428;
-      border: 1px solid #2b2b4d;
-      border-radius: 16px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-soft);
+      border-radius: 24px;
       padding: 28px 22px;
       display: flex;
       flex-direction: column;
       gap: 18px;
       text-align: center;
-      box-shadow: 0 0 32px rgba(0, 240, 255, 0.14);
+      box-shadow: var(--shadow-soft);
     }
-    #modePicker h1 { font-size: 30px; color: #00f0ff; letter-spacing: 2px; }
-    #modePicker p { color: #aaa; font-size: 13.5px; }
+    #modePicker h1 { font-size: 30px; color: var(--accent); letter-spacing: 2px; }
+    #modePicker p { color: var(--text-muted); font-size: 13.5px; }
     .mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .mode-card {
-      background: #1b1b36;
-      border: 2px solid #2f2f5a;
-      border-radius: 14px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
       padding: 22px 16px;
       display: flex;
       flex-direction: column;
@@ -47,20 +65,17 @@
       cursor: pointer;
       transition: 0.15s;
     }
-    .mode-card:hover { border-color: #00f0ff; transform: translateY(-2px); }
-    .mode-card.mp:hover { border-color: #ff2a85; }
+    .mode-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .mode-card.mp:hover { border-color: var(--accent-2); }
     .mode-card strong { font-size: 18px; }
-    .mode-card span { font-size: 12.5px; color: #bbb; line-height: 1.45; }
-
-    /* App chính (ẩn cho đến khi chọn chế độ hoặc mở qua link phòng) */
+    .mode-card span { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
     #appShell { display: none; width: 100%; flex-direction: column; align-items: center; gap: 12px; }
-
     #roomBar {
       width: 100%;
       max-width: 1120px;
-      background: #141428;
-      border: 1px solid #2b2b4d;
-      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
       padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
@@ -82,6 +97,15 @@
       border-color: #ff2a85;
       color: #ff85b8;
     }
+    #nicknameInput {
+      width: 130px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 12px;
+    }
     #inviteLinkInput {
       min-width: 210px;
       flex: 1;
@@ -93,7 +117,6 @@
       color: #ffd700;
       font-size: 12px;
     }
-
     #mainLayout {
       width: 100%;
       max-width: 1260px;
@@ -103,11 +126,10 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-
     .panel {
-      background: #141428;
-      border: 1px solid #2b2b4d;
-      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
       padding: 13px;
       display: flex;
       flex-direction: column;
@@ -115,33 +137,33 @@
     }
     #sidebar { width: 270px; }
     #rightStack { width: 270px; display: flex; flex-direction: column; gap: 12px; }
-
-    h1 { font-size: 20px; color: #00f0ff; text-align: center; letter-spacing: 1px; }
-    h2 { font-size: 13.5px; color: #00f0ff; display: flex; justify-content: space-between; align-items: center; }
+    h1 { font-size: 20px; color: var(--accent); text-align: center; letter-spacing: 1px; }
+    h2 { font-size: 13.5px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
     .control-group { display: flex; flex-direction: column; gap: 4px; }
     .row { display: flex; gap: 6px; align-items: center; }
     .row > * { flex: 1; }
     label { font-size: 11.5px; color: #aaa; font-weight: 600; }
     .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #ddd; cursor: pointer; }
-    select, input[type="number"], button {
-      padding: 6px 8px;
+    select, input[type="number"], input[type="range"], button {
+      padding: 6px 9px;
       font-size: 12px;
-      border-radius: 6px;
-      border: 1px solid #3c3c66;
-      background: #1e1e38;
-      color: #fff;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
       outline: none;
     }
+    input[type="range"] { padding: 2px 0; cursor: pointer; }
     button { cursor: pointer; }
-    button.primary { background: #00f0ff; color: #0d0d1a; font-weight: 700; border: none; }
-    button.accent { background: #ff2a85; color: #fff; font-weight: 700; border: none; }
+    button.primary { background: var(--accent); color: #1f1320; font-weight: 800; border: none; }
+    button.accent { background: var(--accent-2); color: #1f1320; font-weight: 800; border: none; }
     button.gold { background: #3b3116; color: #ffd700; border-color: #9e812b; font-weight: 700; }
     button.pause { background: #28284a; color: #ffd700; font-weight: 700; border-color: #6b5e2b; }
     button.pause.paused { background: #00ffaa; color: #0d0d1a; border-color: #00ffaa; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .mini-danger { padding: 3px 7px; font-size: 11px; background: #2a1b2e; border-color: #6b2b4d; color: #ff6b9d; }
+    .mini-btn { padding: 3px 7px; font-size: 11px; background: #1c2d42; border-color: #3a6b9e; color: #7ce8ff; }
     .host-locked { opacity: 0.55; pointer-events: none; }
-
     #modsGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
     .mod-btn {
       padding: 5px 6px; font-size: 10.5px; font-weight: 700; border-radius: 6px;
@@ -150,36 +172,59 @@
     }
     .mod-btn.active { background: #2b1d42; border-color: #ff2a85; color: #fff; }
     .mod-mult { color: #ffd700; font-size: 10px; }
-
     #keybinds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; max-height: 115px; overflow-y: auto; }
     .key-item { display: flex; align-items: center; justify-content: space-between; background: #1c1c36; padding: 4px 6px; border-radius: 6px; font-size: 11px; }
     .key-btn { padding: 2px 6px; font-size: 11px; font-weight: 700; background: #28284a; border: 1px solid #4d4d80; color: #00f0ff; border-radius: 4px; min-width: 36px; }
     .key-btn.listening { background: #ff2a85; color: #fff; border-color: #ff2a85; }
-
     #gameArea { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     #splitHud { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     #splitHud.solo-hud { grid-template-columns: 1fr; }
     .player-hud {
-      background: #141428; border: 1px solid #2b2b4d; border-radius: 10px;
+      background: var(--bg-panel); border: 2px solid var(--border-soft); border-radius: 16px;
       padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
     }
-    .player-hud.self { border-color: #00f0ff; }
-    .player-hud.peer { border-color: #ff2a85; }
+    .player-hud.self { border-color: var(--accent); }
+    .player-hud.peer { border-color: var(--accent-2); }
     .hud-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
     .hp-wrap { width: 100%; height: 8px; background: #1e1e38; border-radius: 999px; overflow: hidden; }
     .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2a85, #ffd700, #00ffaa); transition: width 0.12s linear; }
-
     #stageWrap { position: relative; display: flex; justify-content: center; align-items: center; }
     canvas {
-      background: #141428; border: 2px solid #00f0ff; border-radius: 10px;
-      box-shadow: 0 0 26px rgba(0, 240, 255, 0.2); max-width: 100%; height: auto;
+      background: var(--canvas-bg); border: 2.5px solid var(--accent); border-radius: 18px;
+      box-shadow: var(--shadow-soft); max-width: 100%; height: auto;
     }
     #countdownOverlay {
       position: absolute; inset: 0; display: none; justify-content: center; align-items: center;
       background: rgba(10, 10, 24, 0.55); border-radius: 10px; font-size: 84px; font-weight: 900;
       color: #00f0ff; text-shadow: 0 0 32px rgba(0, 240, 255, 0.85); pointer-events: none;
     }
-
+    #resultOverlay {
+      position: absolute; inset: 0; display: none; flex-direction: column;
+      justify-content: center; align-items: center; gap: 12px; padding: 20px;
+      background: rgba(10, 10, 24, 0.90); border-radius: 10px; text-align: center;
+      z-index: 10; backdrop-filter: blur(4px);
+    }
+    #resultOverlay.show { display: flex; }
+    #resultTitle { font-size: 24px; font-weight: 900; letter-spacing: 1px; }
+    #resultRankBig {
+      font-size: 96px; line-height: 1; font-weight: 900;
+      text-shadow: 0 0 36px currentColor;
+    }
+    #resultScoreBig { font-size: 34px; font-weight: 900; color: #00ffaa; }
+    #mpCompareBanner {
+      display: none; width: 100%; max-width: 340px; padding: 7px 10px;
+      border-radius: 10px; background: rgba(255, 209, 102, 0.14);
+      border: 1px solid var(--accent-2); font-size: 12px; font-weight: 700; color: var(--accent-2);
+    }
+    .result-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 8px;
+      width: 100%; max-width: 340px;
+    }
+    .result-stat {
+      background: #1b1b36; border: 1px solid #353563; border-radius: 8px;
+      padding: 8px 10px; font-size: 12px;
+    }
+    .result-stat b { display: block; font-size: 15px; color: #00f0ff; margin-top: 2px; }
     #touchPad { display: none; width: 100%; gap: 6px; touch-action: none; }
     .touch-key {
       flex: 1; height: 64px; border-radius: 10px; border: 2px solid #3c3c66;
@@ -188,17 +233,20 @@
       user-select: none; touch-action: none;
     }
     .touch-key.active { background: rgba(0, 240, 255, 0.28); border-color: #00f0ff; transform: scale(0.97); }
-
     .scroll-box { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 220px; }
-    .map-card, .history-item { background: #1c1c36; border-radius: 7px; padding: 7px 8px; font-size: 11px; }
+    .map-card, .history-item { background: var(--bg-card); border-radius: 12px; padding: 8px 9px; font-size: 11px; }
     .map-card { border: 1px solid #2e2e56; display: flex; flex-direction: column; gap: 4px; }
     .map-card.active { border-color: #00f0ff; }
-    .history-item { border-left: 3px solid #00f0ff; display: flex; gap: 8px; align-items: center; }
+    .history-item { border-left: 4px solid var(--accent); display: flex; gap: 8px; align-items: center; }
     .history-rank { font-size: 16px; font-weight: 900; min-width: 28px; text-align: center; }
+    .badge-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-soft); color: var(--accent-2);
+    }
+    #badgeBox { display: flex; flex-wrap: wrap; gap: 5px; }
     .rank-SS { color: #ffe66d; } .rank-S { color: #ffcc00; } .rank-A { color: #00e676; }
     .rank-B { color: #40c4ff; } .rank-C { color: #d500f9; } .rank-D { color: #ff5252; } .rank-F { color: #ff1744; }
     .hint { font-size: 11px; color: #888; text-align: center; }
-
     @media (max-width: 780px) {
       #sidebar, #rightStack { width: 100%; max-width: 520px; }
       #touchPad { display: flex; }
@@ -206,7 +254,6 @@
   </style>
 </head>
 <body>
-
   <!-- 1. Màn hình chọn chế độ khi mới vào -->
   <div id="modePicker">
     <h1>NEON PULSE</h1>
@@ -222,28 +269,42 @@
       </div>
     </div>
   </div>
-
   <!-- 2. Giao diện game chính -->
   <div id="appShell">
     <div id="roomBar">
       <button type="button" id="backToPickerBtn">Đổi chế độ</button>
       <span class="room-badge" id="connStatus">Solo</span>
       <span class="room-badge host-badge" id="hostBadge" style="display:none;">Chủ phòng</span>
-
+      <input type="text" id="nicknameInput" maxlength="16" placeholder="Tên hiển thị...">
       <span id="mpControls" style="display:none; flex-wrap:wrap; gap:8px; align-items:center; flex:1; justify-content:center;">
         <button type="button" class="accent" id="createRoomBtn">Tạo phòng & Link</button>
         <input type="text" id="inviteLinkInput" readonly placeholder="Bấm Tạo phòng để lấy link mời...">
         <button type="button" id="copyLinkBtn">Copy link</button>
         <button type="button" class="gold" id="transferHostBtn" disabled>Trao quyền chủ phòng</button>
       </span>
-
       <button type="button" id="toggleTouchBtn">Touch UI</button>
     </div>
-
     <div id="mainLayout">
       <div id="sidebar" class="panel">
         <h1>NEON PULSE</h1>
-
+        <div class="control-group">
+          <label for="themeSelect">Màu giao diện (dịu nhẹ)</label>
+          <select id="themeSelect">
+            <option value="pastel-pink" selected>Hồng pastel</option>
+            <option value="ocean-blue">Xanh lớp biển</option>
+            <option value="butter-yellow">Vàng bơ</option>
+            <option value="lavender">Tím mộng mơ</option>
+            <option value="soft-red">Đỏ dâu dịu</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="noteSkinSelect">Skin nốt</label>
+          <select id="noteSkinSelect">
+            <option value="capsule" selected>Viên nang cute</option>
+            <option value="bar">Thanh Mania</option>
+            <option value="outline">Viền dịu</option>
+          </select>
+        </div>
         <div class="control-group">
           <label for="laneSelect">Số phím chơi</label>
           <select id="laneSelect">
@@ -254,7 +315,6 @@
             <option value="10">10 Phím</option>
           </select>
         </div>
-
         <div class="control-group">
           <label for="levelSelect">Độ khó (Level)</label>
           <select id="levelSelect">
@@ -265,7 +325,20 @@
             <option value="5">Lv.5 - Siêu khó</option>
           </select>
         </div>
-
+        <div class="control-group">
+          <div class="row" style="justify-content:space-between;">
+            <label style="flex:0 0 auto;">Tốc độ rơi (Scroll)</label>
+            <span id="scrollVal" style="font-size:11px;color:var(--accent);">1.00×</span>
+          </div>
+          <input type="range" id="scrollSpeedRange" min="0.6" max="1.8" step="0.05" value="1.0">
+        </div>
+        <div class="control-group">
+          <div class="row" style="justify-content:space-between;">
+            <label style="flex:0 0 auto;">Audio Offset (ms)</label>
+            <span id="offsetVal" style="font-size:11px;color:var(--accent-2);">0ms</span>
+          </div>
+          <input type="range" id="offsetRange" min="-200" max="200" step="5" value="0">
+        </div>
         <div class="control-group">
           <div class="row" style="justify-content:space-between;">
             <label style="flex:0 0 auto;">Mod khó</label>
@@ -279,7 +352,6 @@
             <button type="button" class="mod-btn" data-mod="SD"><span>SD</span><span class="mod-mult">×1.00</span></button>
           </div>
         </div>
-
         <!-- Quyền chủ phòng: chọn bài (MP3/Map) & đặt thời gian bài hát -->
         <div class="control-group" id="hostSongGroup">
           <label>Thời gian bài hát (giây)</label>
@@ -292,6 +364,7 @@
           </div>
           <label style="margin-top:4px;">Chọn bài (MP3/WAV)</label>
           <label class="checkbox-label"><input type="checkbox" id="bgmToggle" checked> Nhạc Synthwave mặc định</label>
+          <label class="checkbox-label"><input type="checkbox" id="metronomeToggle"> Tiếng đếm nhịp (Metronome)</label>
           <input type="file" id="audioFileInput" accept="audio/*" style="font-size:11px;color:#bbb;">
           <div class="row" id="sensitivityRow" style="display:none;">
             <select id="sensitivitySelect" style="font-size:11px;">
@@ -299,11 +372,11 @@
               <option value="1.35" selected>Vừa phải</option>
               <option value="1.6">Thưa nốt</option>
             </select>
+            <button type="button" class="mini-btn" id="previewAudioBtn">Nghe 3s</button>
             <button type="button" class="mini-danger" id="clearAudioBtn">Bỏ</button>
           </div>
           <span id="beatStatus" class="hint" style="color:#00ffaa;"></span>
         </div>
-
         <div class="control-group">
           <label for="instrumentSelect">Tiếng phím</label>
           <select id="instrumentSelect">
@@ -313,19 +386,17 @@
             <option value="mute">Tắt tiếng</option>
           </select>
         </div>
-
         <div class="control-group">
           <label>Đổi phím</label>
           <div id="keybinds"></div>
         </div>
-
         <div class="row">
           <button type="button" class="primary" id="startBtn">Bắt đầu</button>
           <button type="button" class="pause" id="pauseBtn" disabled>Tạm dừng</button>
+          <button type="button" id="homeBtn">Home</button>
         </div>
-        <p class="hint" id="statusMsg">Esc / P để tạm dừng</p>
+        <p class="hint" id="statusMsg">Esc / P tạm dừng • R chơi lại</p>
       </div>
-
       <div id="gameArea">
         <div id="splitHud">
           <div class="player-hud self">
@@ -340,7 +411,6 @@
             </div>
             <div class="hp-wrap"><div class="hp-fill" id="selfHpBar"></div></div>
           </div>
-
           <div class="player-hud peer" id="peerHudCard" style="display:none;">
             <div class="hud-row">
               <span id="peerLabel">ĐỐI THỦ (PHẢI)</span>
@@ -354,34 +424,62 @@
             <div class="hp-wrap"><div class="hp-fill" id="peerHpBar"></div></div>
           </div>
         </div>
-
         <div id="stageWrap">
           <canvas id="gameCanvas" width="460" height="580"></canvas>
           <div id="countdownOverlay">3</div>
+          <div id="resultOverlay">
+            <div id="resultTitle">HOÀN THÀNH!</div>
+            <div id="resultRankBig" class="rank-S">S</div>
+            <div id="resultScoreBig">0</div>
+            <div id="mpCompareBanner"></div>
+            <div class="result-grid">
+              <div class="result-stat">Accuracy<b id="resAcc">100.00%</b></div>
+              <div class="result-stat">Chế độ / Phím<b id="resMeta">4K • Lv.3</b></div>
+              <div class="result-stat">Perfect / Great<b id="resPG">0 / 0</b></div>
+              <div class="result-stat">Good / Miss<b id="resGM">0 / 0</b></div>
+            </div>
+            <div class="row" style="width:100%;max-width:340px;">
+              <button type="button" class="primary" id="replayFromResultBtn">Chơi lại (R)</button>
+              <button type="button" id="closeResultBtn">Đóng bảng</button>
+            </div>
+          </div>
         </div>
-
         <div id="touchPad"></div>
       </div>
-
       <div id="rightStack">
         <div class="panel" id="hostMapPanel">
-          <h2><span>Map đã lưu</span><button type="button" class="mini-danger" id="clearMapsBtn">Xóa</button></h2>
+          <h2>
+            <span>Map đã lưu</span>
+            <span style="display:flex;gap:4px;">
+              <button type="button" class="mini-btn" id="exportMapBtn">JSON</button>
+              <button type="button" class="mini-danger" id="clearMapsBtn">Xóa</button>
+            </span>
+          </h2>
           <div id="mapList" class="scroll-box"></div>
         </div>
         <div class="panel">
-          <h2><span>Lịch sử chơi</span><button type="button" class="mini-danger" id="clearHistoryBtn">Xóa</button></h2>
+          <h2><span>Huy hiệu</span></h2>
+          <div id="badgeBox"></div>
+        </div>
+        <div class="panel">
+          <h2>
+            <span>Lịch sử chơi (<span id="historyCount">0</span>)</span>
+            <span style="display:flex;gap:4px;">
+              <button type="button" class="mini-btn" id="exportHistoryBtn">Lưu JSON</button>
+              <button type="button" class="mini-btn" id="importHistoryBtn">Nạp JSON</button>
+              <button type="button" class="mini-danger" id="clearHistoryBtn">Xóa</button>
+            </span>
+          </h2>
           <div id="historyList" class="scroll-box"></div>
         </div>
       </div>
     </div>
   </div>
-
   <input type="file" id="relinkInput" accept="audio/*" style="display:none;">
-
+  <input type="file" id="historyJsonInput" accept=".json,application/json" style="display:none;">
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getDatabase, ref, set, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
     const firebaseConfig = {
       apiKey: "AIzaSyBYgablhZFSMmL7aSvanN79tYRHlT26HEw",
       authDomain: "rythm-game-3f35d.firebaseapp.com",
@@ -392,15 +490,14 @@
       appId: "1:915238789150:web:b261271a3725c56fe8ce0f",
       measurementId: "G-BZ1EJESRFJ"
     };
-
     let db = null;
     try { db = getDatabase(initializeApp(firebaseConfig)); } catch (e) { console.warn(e); }
-
     const modePicker = document.getElementById("modePicker");
     const appShell = document.getElementById("appShell");
     const pickSoloBtn = document.getElementById("pickSoloBtn");
     const pickMpBtn = document.getElementById("pickMpBtn");
     const backToPickerBtn = document.getElementById("backToPickerBtn");
+    const nicknameInput = document.getElementById("nicknameInput");
     const mpControls = document.getElementById("mpControls");
     const hostBadge = document.getElementById("hostBadge");
     const transferHostBtn = document.getElementById("transferHostBtn");
@@ -408,10 +505,20 @@
     const hostMapPanel = document.getElementById("hostMapPanel");
     const splitHud = document.getElementById("splitHud");
     const peerHudCard = document.getElementById("peerHudCard");
-
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     const countdownOverlay = document.getElementById("countdownOverlay");
+    const resultOverlay = document.getElementById("resultOverlay");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultRankBig = document.getElementById("resultRankBig");
+    const resultScoreBig = document.getElementById("resultScoreBig");
+    const mpCompareBanner = document.getElementById("mpCompareBanner");
+    const resAcc = document.getElementById("resAcc");
+    const resMeta = document.getElementById("resMeta");
+    const resPG = document.getElementById("resPG");
+    const resGM = document.getElementById("resGM");
+    const replayFromResultBtn = document.getElementById("replayFromResultBtn");
+    const closeResultBtn = document.getElementById("closeResultBtn");
     const touchPad = document.getElementById("touchPad");
     const connStatus = document.getElementById("connStatus");
     const createRoomBtn = document.getElementById("createRoomBtn");
@@ -420,7 +527,72 @@
     const toggleTouchBtn = document.getElementById("toggleTouchBtn");
     const startBtn = document.getElementById("startBtn");
     const pauseBtn = document.getElementById("pauseBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const themeSelect = document.getElementById("themeSelect");
+    const noteSkinSelect = document.getElementById("noteSkinSelect");
     const laneSelect = document.getElementById("laneSelect");
+    const scrollSpeedRange = document.getElementById("scrollSpeedRange");
+    const scrollVal = document.getElementById("scrollVal");
+    const offsetRange = document.getElementById("offsetRange");
+    const offsetVal = document.getElementById("offsetVal");
+    const metronomeToggle = document.getElementById("metronomeToggle");
+    const previewAudioBtn = document.getElementById("previewAudioBtn");
+    const exportMapBtn = document.getElementById("exportMapBtn");
+    const badgeBox = document.getElementById("badgeBox");
+    const THEMES = {
+      "pastel-pink": {
+        bgMain: "#241725", bgPanel: "#332034", bgCard: "#422943", bgInput: "#523454",
+        borderSoft: "#744c77", accent: "#ff9ec7", accent2: "#ffd166", textMain: "#fff7fb",
+        textMuted: "#e2c7e5", canvasBg: "#29192b", canvasPeerBg: "#331d31",
+        lanes: ["#ff9ec7", "#ffc2d1", "#ffe5ec", "#c8b6ff", "#a0e7e5", "#a0e7e5", "#c8b6ff", "#ffe5ec", "#ffc2d1", "#ff9ec7"]
+      },
+      "ocean-blue": {
+        bgMain: "#12212b", bgPanel: "#19303e", bgCard: "#213f52", bgInput: "#2a5068",
+        borderSoft: "#477896", accent: "#7bdff2", accent2: "#b2f7ef", textMain: "#f2fbff",
+        textMuted: "#bdd9e8", canvasBg: "#152733", canvasPeerBg: "#1a313d",
+        lanes: ["#7bdff2", "#90e0ef", "#a8dadc", "#b2f7ef", "#cdb4db", "#cdb4db", "#b2f7ef", "#a8dadc", "#90e0ef", "#7bdff2"]
+      },
+      "butter-yellow": {
+        bgMain: "#262115", bgPanel: "#362f1e", bgCard: "#473e28", bgInput: "#594e33",
+        borderSoft: "#85754e", accent: "#ffe680", accent2: "#ffb5a7", textMain: "#fffdf5",
+        textMuted: "#e8dec3", canvasBg: "#2b2517", canvasPeerBg: "#362c1c",
+        lanes: ["#ffe680", "#ffd166", "#f9dcc4", "#fec89a", "#b8f2e6", "#b8f2e6", "#fec89a", "#f9dcc4", "#ffd166", "#ffe680"]
+      },
+      "lavender": {
+        bgMain: "#1e182b", bgPanel: "#2b223d", bgCard: "#392d52", bgInput: "#483966",
+        borderSoft: "#6d5894", accent: "#cdb4db", accent2: "#ffc8dd", textMain: "#faf6ff",
+        textMuted: "#d8cce8", canvasBg: "#221b33", canvasPeerBg: "#2d213d",
+        lanes: ["#cdb4db", "#dec9e9", "#f1c0e8", "#ffcfd2", "#a3c4f3", "#a3c4f3", "#ffcfd2", "#f1c0e8", "#dec9e9", "#cdb4db"]
+      },
+      "soft-red": {
+        bgMain: "#29151a", bgPanel: "#3b1d24", bgCard: "#4d2630", bgInput: "#61303c",
+        borderSoft: "#8c4a5a", accent: "#ff8fa3", accent2: "#ffd6a5", textMain: "#fff6f8",
+        textMuted: "#e8c4cc", canvasBg: "#2e171d", canvasPeerBg: "#3b1c24",
+        lanes: ["#ff8fa3", "#ffb3c1", "#ffccd5", "#ffd6a5", "#fdffb6", "#fdffb6", "#ffd6a5", "#ffccd5", "#ffb3c1", "#ff8fa3"]
+      }
+    };
+    let currentTheme = THEMES["pastel-pink"];
+    function applyTheme(themeKey) {
+      const t = THEMES[themeKey] || THEMES["pastel-pink"];
+      currentTheme = t;
+      const root = document.documentElement.style;
+      root.setProperty("--bg-main", t.bgMain);
+      root.setProperty("--bg-panel", t.bgPanel);
+      root.setProperty("--bg-card", t.bgCard);
+      root.setProperty("--bg-input", t.bgInput);
+      root.setProperty("--border-soft", t.borderSoft);
+      root.setProperty("--accent", t.accent);
+      root.setProperty("--accent-2", t.accent2);
+      root.setProperty("--text-main", t.textMain);
+      root.setProperty("--text-muted", t.textMuted);
+      root.setProperty("--canvas-bg", t.canvasBg);
+      root.setProperty("--canvas-peer-bg", t.canvasPeerBg);
+      for (let i = 0; i < t.lanes.length; i++) LANE_COLORS[i] = t.lanes[i];
+      try { localStorage.setItem("neonpulse_theme", themeKey); } catch {}
+      renderKeybindUI();
+      renderTouchPad();
+    }
+    themeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
     const levelSelect = document.getElementById("levelSelect");
     const modeSelect = document.getElementById("modeSelect");
     const durationInput = document.getElementById("durationInput");
@@ -428,6 +600,7 @@
     const bgmToggle = document.getElementById("bgmToggle");
     const audioFileInput = document.getElementById("audioFileInput");
     const relinkInput = document.getElementById("relinkInput");
+    const historyJsonInput = document.getElementById("historyJsonInput");
     const clearAudioBtn = document.getElementById("clearAudioBtn");
     const sensitivityRow = document.getElementById("sensitivityRow");
     const sensitivitySelect = document.getElementById("sensitivitySelect");
@@ -436,27 +609,32 @@
     const statusMsg = document.getElementById("statusMsg");
     const mapListEl = document.getElementById("mapList");
     const historyListEl = document.getElementById("historyList");
+    const historyCountEl = document.getElementById("historyCount");
+    const exportHistoryBtn = document.getElementById("exportHistoryBtn");
+    const importHistoryBtn = document.getElementById("importHistoryBtn");
     const modSummary = document.getElementById("modSummary");
-
     const selfLabel = document.getElementById("selfLabel");
     const selfScoreEl = document.getElementById("selfScore");
     const selfComboEl = document.getElementById("selfCombo");
     const selfAccEl = document.getElementById("selfAcc");
     const selfTimerEl = document.getElementById("selfTimer");
     const selfHpBar = document.getElementById("selfHpBar");
-
     const peerLabel = document.getElementById("peerLabel");
     const peerState = document.getElementById("peerState");
     const peerScoreEl = document.getElementById("peerScore");
     const peerComboEl = document.getElementById("peerCombo");
     const peerAccEl = document.getElementById("peerAcc");
     const peerHpBar = document.getElementById("peerHpBar");
-
     const HISTORY_KEY = "neonpulse_history";
+    const HISTORY_KEYS_ALL = [
+      "neonpulse_history",
+      "neonpulse_history_v1",
+      "neonpulse_history_archive",
+      "neonpulse_score_vault"
+    ];
     const MAPS_KEY = "neonpulse_maps";
     const MOD_MULTS = { DT: 1.12, HD: 1.06, HR: 1.10, FL: 1.12, SD: 1.00 };
     const activeMods = new Set();
-
     const DEFAULT_KEYS = {
       4: ["d", "f", "j", "k"],
       5: ["d", "f", " ", "j", "k"],
@@ -475,7 +653,6 @@
     const SCALE_FREQS = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25];
     const BASS_LINE = [110.00, 87.31, 130.81, 98.00];
     const HIT_LINE_Y = 505;
-
     const playerId = "p_" + Math.random().toString(36).slice(2, 8);
     let appMode = "picker"; // "solo" | "mp"
     let roomId = new URLSearchParams(location.search).get("room") || null;
@@ -484,45 +661,61 @@
     let peerData = null;
     let peerPressFlash = [];
     let lastRemoteStartAt = 0;
-
     let audioCtx = null;
     let customAudio = null, customAudioUrl = null, customAudioBuffer = null;
     let activeMapId = null, relinkTargetMapId = null;
-    let detectedBeats = [], beatCursor = 0;
-
+    let detectedBeats = [], beatCursor = 0, lastBeatStep = -1;
     let isCountingDown = false, isPlaying = false, isPaused = false;
     let startTime = 0, pausedAtGameTime = 0, timeScale = 1;
-    let score = 0, combo = 0, hp = 100;
-    let notes = [], nextSpawnTime = 0, bgmStep = 0, nextBgmTime = 0;
+    let score = 0, combo = 0, maxCombo = 0, hp = 100;
+    let notes = [], hitBursts = [], nextSpawnTime = 0, bgmStep = 0, nextBgmTime = 0, patternCursor = 0;
     let playMode = "timed", targetDuration = 45;
     let stats = { perfect: 0, great: 0, good: 0, miss: 0 };
-
     let numLanes = 4, activeKeys = [], keyPressed = [], laneBusyUntil = [];
     let currentLevel = LEVELS[3], listeningLane = -1;
     let feedbackText = "", feedbackColor = "#fff", feedbackTimer = 0, lastFrameTime = 0, lastSyncTs = 0;
+
+    function getNickname() {
+      const v = (nicknameInput.value || "").trim();
+      return v || (isHost ? "Chủ phòng" : "Người chơi");
+    }
+    nicknameInput.addEventListener("change", () => {
+      try { localStorage.setItem("neonpulse_nick", nicknameInput.value.trim()); } catch {}
+      syncSelfState(-1, false);
+    });
+
+    scrollSpeedRange.addEventListener("input", () => {
+      scrollVal.textContent = `${Number(scrollSpeedRange.value).toFixed(2)}×`;
+      try { localStorage.setItem("neonpulse_scroll", scrollSpeedRange.value); } catch {}
+    });
+    offsetRange.addEventListener("input", () => {
+      offsetVal.textContent = `${offsetRange.value}ms`;
+      try { localStorage.setItem("neonpulse_offset", offsetRange.value); } catch {}
+    });
+    noteSkinSelect.addEventListener("change", () => {
+      try { localStorage.setItem("neonpulse_skin", noteSkinSelect.value); } catch {}
+    });
 
     function applyModeUI() {
       const isMp = appMode === "mp";
       modePicker.style.display = appMode === "picker" ? "flex" : "none";
       appShell.style.display = appMode === "picker" ? "none" : "flex";
-
       mpControls.style.display = isMp ? "flex" : "none";
       peerHudCard.style.display = isMp ? "flex" : "none";
       splitHud.classList.toggle("solo-hud", !isMp);
-      selfLabel.textContent = isMp ? "BẠN (TRÁI)" : "BẠN";
-
+      selfLabel.textContent = isMp ? `${getNickname()} (TRÁI)` : getNickname();
       const canEditSong = !isMp || !roomId || isHost;
       hostSongGroup.classList.toggle("host-locked", !canEditSong);
       hostMapPanel.classList.toggle("host-locked", !canEditSong);
       hostBadge.style.display = (isMp && roomId && isHost) ? "inline-block" : "none";
       transferHostBtn.disabled = !(isMp && roomId && isHost && peerId);
       startBtn.textContent = isMp ? (isHost ? "Bắt đầu (3-2-1)" : "Chờ chủ phòng") : "Bắt đầu";
-      startBtn.disabled = isMp && roomId && !isHost;
-
+      startBtn.disabled = (isMp && roomId && !isHost) || isCountingDown;
+      homeBtn.disabled = isCountingDown;
+      backToPickerBtn.disabled = isCountingDown;
       canvas.width = isMp ? 760 : Math.max(400, numLanes * 68);
       if (!isMp) connStatus.textContent = "Solo";
     }
-
     pickSoloBtn.addEventListener("click", () => { appMode = "solo"; applyModeUI(); });
     pickMpBtn.addEventListener("click", () => {
       appMode = "mp";
@@ -530,11 +723,11 @@
       if (roomId) connectRoom(roomId, false);
     });
     backToPickerBtn.addEventListener("click", () => {
+      if (isCountingDown) return;
       isPlaying = false; isCountingDown = false;
       if (customAudio) customAudio.pause();
       appMode = "picker"; applyModeUI();
     });
-
     function getScoreMultiplier() {
       let m = 1; activeMods.forEach(x => { m *= MOD_MULTS[x] || 1; }); return m;
     }
@@ -551,22 +744,21 @@
         if (appMode === "mp" && roomId && isHost) syncHostConfig();
       });
     });
-
     function formatKey(k) { return k === " " ? "SPACE" : k.toUpperCase(); }
-    function formatDuration(sec) { const s = Math.max(0, Math.round(sec)); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`; }
     function getAccuracy() {
       const t = stats.perfect + stats.great + stats.good + stats.miss;
       return t ? ((stats.perfect * 300 + stats.great * 200 + stats.good * 100) / (t * 300)) * 100 : 100;
     }
     function getRank(acc, failed = false) {
       if (failed) return "F";
-      if (acc >= 99.99 && !stats.miss && !stats.great && !stats.good) return "SS";
-      if (acc >= 95) return "S"; if (acc >= 90) return "A"; if (acc >= 80) return "B"; if (acc >= 70) return "C"; return "D";
+      if (acc >= 99.999 && !stats.miss && !stats.great && !stats.good) return "SS";
+      if (acc >= 95) return "S";
+      if (acc >= 90) return "A";
+      if (acc >= 80) return "B";
+      if (acc >= 70) return "C";
+      return "D";
     }
-
-    // --- FIREBASE MULTIPLAYER + TRAO QUYỀN CHỦ PHÒNG ---
     function buildInviteUrl(id) { const u = new URL(location.href); u.searchParams.set("room", id); return u.toString(); }
-
     function syncHostConfig(songName = null) {
       if (!db || !roomId || !isHost) return;
       const cfg = {
@@ -578,14 +770,12 @@
       if (songName) cfg.songName = songName;
       update(ref(db, `rooms/${roomId}`), { config: cfg }).catch(() => {});
     }
-
     function connectRoom(id, createNew = false) {
       if (!db) { connStatus.textContent = "Thiếu DB"; return; }
       roomId = id;
       inviteLinkInput.value = buildInviteUrl(id);
       const roomRef = ref(db, `rooms/${id}`);
       const meRef = ref(db, `rooms/${id}/players/${playerId}`);
-
       if (createNew) {
         isHost = true;
         set(roomRef, {
@@ -600,15 +790,13 @@
           }
         });
       }
-      set(meRef, { name: createNew ? "Chủ phòng" : "Người chơi", score: 0, combo: 0, acc: 100, hp: 100, pressedLane: -1, finished: false, online: true });
+      set(meRef, { name: getNickname(), score: 0, combo: 0, acc: 100, hp: 100, pressedLane: -1, finished: false, online: true });
       onDisconnect(meRef).update({ online: false });
       connStatus.textContent = `Phòng: ${id}`;
-
       onValue(roomRef, (snap) => {
         const val = snap.val();
         if (!val) return;
         isHost = val.host === playerId;
-
         if (!isHost && val.config && !isPlaying && !isCountingDown) {
           durationInput.value = String(val.config.duration || 45);
           modeSelect.value = val.config.mode || "timed";
@@ -621,12 +809,10 @@
             beatStatus.textContent = `Chủ phòng chọn: ${val.config.songName || "MP3"} (${detectedBeats.length} nhịp)`;
           }
         }
-
         if (val.status === "countdown" && val.startAt && val.startAt !== lastRemoteStartAt) {
           lastRemoteStartAt = val.startAt;
           runSynchronizedCountdown(val.startAt);
         }
-
         const players = val.players || {};
         const peerEntry = Object.entries(players).find(([pid, p]) => pid !== playerId && p && p.online !== false);
         if (peerEntry) {
@@ -646,7 +832,6 @@
         applyModeUI();
       });
     }
-
     createRoomBtn.addEventListener("click", () => connectRoom(Math.random().toString(36).slice(2, 8).toUpperCase(), true));
     copyLinkBtn.addEventListener("click", async () => {
       if (!inviteLinkInput.value) return;
@@ -661,15 +846,12 @@
     toggleTouchBtn.addEventListener("click", () => {
       touchPad.style.display = getComputedStyle(touchPad).display === "flex" ? "none" : "flex";
     });
-
     function syncSelfState(pressedLane = -1, finished = false) {
       if (appMode !== "mp" || !db || !roomId) return;
       update(ref(db, `rooms/${roomId}/players/${playerId}`), {
-        score, combo, acc: Number(getAccuracy().toFixed(2)), hp: Math.round(hp), pressedLane, finished, online: true
+        name: getNickname(), score, combo, acc: Number(getAccuracy().toFixed(2)), hp: Math.round(hp), pressedLane, finished, online: true
       }).catch(() => {});
     }
-
-    // --- NHẠC CỤ & BEAT ---
     function playLaneInstrument(laneIndex, isHold = false) {
       const inst = instrumentSelect.value;
       if (!audioCtx || isPaused || inst === "mute") return;
@@ -681,15 +863,175 @@
       g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + (isHold ? 0.25 : 0.1));
       o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.26);
     }
-
+    function playMetronomeTick(isBar) {
+      if (!metronomeToggle.checked || !audioCtx || isPaused) return;
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(isBar ? 1046.5 : 783.99, now);
+      g.gain.setValueAtTime(0.06, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.06);
+    }
     function loadMaps() { try { return JSON.parse(localStorage.getItem(MAPS_KEY)) || []; } catch { return []; } }
-    function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
+
+    // --- KHO LƯU LỊCH SỬ BỀN VỮNG ---
+    function normalizeHistoryItem(it) {
+      if (!it || typeof it !== "object") return null;
+      const scoreVal = Number(it.score) || 0;
+      const accVal = Number(it.acc ?? it.accuracy ?? 100) || 0;
+      const rankVal = String(it.rank || "D").toUpperCase();
+      const tsVal = Number(it.ts) || Date.parse(it.isoDate || "") || 0;
+      const sig = it.uid || `${tsVal}_${scoreVal}_${accVal.toFixed(2)}_${it.lanes || 4}_${it.level || 3}_${rankVal}`;
+      return {
+        uid: sig,
+        ts: tsVal || Date.now(),
+        score: scoreVal,
+        acc: Number(accVal.toFixed(2)),
+        rank: rankVal,
+        failed: Boolean(it.failed),
+        playedSeconds: Math.round(Number(it.playedSeconds) || 0),
+        lanes: Number(it.lanes) || 4,
+        level: String(it.level || 3),
+        mods: Array.isArray(it.mods) ? it.mods : [],
+        mode: it.mode || "solo",
+        playerName: it.playerName || "Bạn",
+        stats: it.stats || null,
+        date: it.date || new Date(tsVal || Date.now()).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+      };
+    }
+    function mergeHistoryArrays(...lists) {
+      const map = new Map();
+      for (const arr of lists) {
+        if (!Array.isArray(arr)) continue;
+        for (const raw of arr) {
+          const item = normalizeHistoryItem(raw);
+          if (!item) continue;
+          if (!map.has(item.uid)) map.set(item.uid, item);
+        }
+      }
+      return Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    }
+    function openHistoryDb() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open("NeonPulseVaultDB", 1);
+          req.onupgradeneeded = () => {
+            const dbIdb = req.result;
+            if (!dbIdb.objectStoreNames.contains("history")) dbIdb.createObjectStore("history", { keyPath: "uid" });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+    async function readIndexedDbHistory() {
+      const dbIdb = await openHistoryDb();
+      if (!dbIdb) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = dbIdb.transaction("history", "readonly");
+          const req = tx.objectStore("history").getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch { resolve([]); }
+      });
+    }
+    async function writeIndexedDbHistory(items) {
+      const dbIdb = await openHistoryDb();
+      if (!dbIdb) return;
+      try {
+        const tx = dbIdb.transaction("history", "readwrite");
+        const store = tx.objectStore("history");
+        for (const it of items) store.put(it);
+      } catch {}
+    }
+    function loadHistory() {
+      const collected = [];
+      for (const key of HISTORY_KEYS_ALL) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+          if (Array.isArray(parsed)) collected.push(parsed);
+        } catch {}
+      }
+      return mergeHistoryArrays(...collected);
+    }
+    function persistHistoryAll(merged) {
+      try {
+        const payload = JSON.stringify(merged);
+        localStorage.setItem(HISTORY_KEY, payload);
+        localStorage.setItem("neonpulse_history_archive", payload);
+        localStorage.setItem("neonpulse_score_vault", payload);
+      } catch {}
+      writeIndexedDbHistory(merged);
+    }
+    async function hydrateHistoryFromVault() {
+      const lsMerged = loadHistory();
+      const idbList = await readIndexedDbHistory();
+      const finalMerged = mergeHistoryArrays(lsMerged, idbList);
+      persistHistoryAll(finalMerged);
+      renderHistory();
+      renderBadges();
+    }
+    function exportHistoryJson() {
+      const data = loadHistory();
+      const bundle = { game: "Neon Pulse", exportedAt: new Date().toISOString(), totalRecords: data.length, records: data };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `neon-pulse-history-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      statusMsg.textContent = `Đã xuất ${data.length} bản ghi lịch sử ra file JSON!`;
+    }
+    exportHistoryBtn.addEventListener("click", exportHistoryJson);
+    importHistoryBtn.addEventListener("click", () => historyJsonInput.click());
+    historyJsonInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : []);
+        const merged = mergeHistoryArrays(loadHistory(), incoming);
+        persistHistoryAll(merged);
+        renderHistory(); renderBadges();
+        statusMsg.textContent = `Đã gộp lịch sử JSON (tổng ${merged.length} lượt chơi).`;
+      } catch { statusMsg.textContent = "File JSON không hợp lệ!"; }
+      historyJsonInput.value = "";
+    });
+
+    function renderBadges() {
+      const h = loadHistory();
+      const unlocked = [];
+      if (h.length >= 1) unlocked.push("First Run");
+      if (h.some(r => r.rank === "S" || r.rank === "SS")) unlocked.push("S-Ranker");
+      if (h.some(r => !r.failed && (r.stats?.miss || 0) === 0 && (r.stats?.perfect || 0) >= 10)) unlocked.push("No-Fail Flow");
+      if (h.length >= 10) unlocked.push("10-Streak Vault");
+      badgeBox.innerHTML = unlocked.length
+        ? unlocked.map(b => `<span class="badge-pill">★ ${b}</span>`).join("")
+        : '<span class="hint">Chơi vài ván để mở huy hiệu cute</span>';
+    }
+
+    exportMapBtn.addEventListener("click", () => {
+      const maps = loadMaps();
+      const active = maps.find(m => m.id === activeMapId) || maps[0];
+      if (!active && !detectedBeats.length) { statusMsg.textContent = "Chưa có map để xuất JSON."; return; }
+      const payload = active || { name: "CustomBeats", beats: detectedBeats, level: parseInt(levelSelect.value) };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${(payload.name || "neon-map").replace(/\W+/g, "_")}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      statusMsg.textContent = "Đã xuất Map JSON!";
+    });
+
     function renderMaps() {
       const maps = loadMaps();
       mapListEl.innerHTML = maps.length ? maps.map(m => `
         <div class="map-card ${activeMapId === m.id ? "active" : ""}">
           <div style="font-weight:700;">${m.name}</div>
-          <div style="display:flex;justify-content:space-between;color:#aaa;"><span>${m.beats.length} nhịp</span><span class="rank-${m.lastRank || "D"}">${m.lastRank || "-"}</span></div>
+          <div style="display:flex;justify-content:space-between;color:#aaa;"><span>${m.beats.length} nhịp${m.bpm ? " • ~" + m.bpm + " BPM" : ""}</span><span class="rank-${m.lastRank || "D"}">${m.lastRank || "-"}</span></div>
           <div class="row">
             <button type="button" onclick="selectSavedMap('${m.id}')">Nạp</button>
             <button type="button" onclick="relinkMapAudio('${m.id}')">Gắn MP3</button>
@@ -708,26 +1050,67 @@
       relinkTargetMapId = null; relinkInput.value = "";
     });
     document.getElementById("clearMapsBtn").addEventListener("click", () => { localStorage.removeItem(MAPS_KEY); renderMaps(); });
-
     function saveHistoryRecord(playedSeconds, acc, rank, failed) {
-      const h = loadHistory();
-      h.unshift({ score, acc: Number(acc.toFixed(2)), rank, failed, playedSeconds: Math.round(playedSeconds), lanes: numLanes, level: levelSelect.value, mods: Array.from(activeMods), date: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) });
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 40))); renderHistory();
+      const now = Date.now();
+      const record = normalizeHistoryItem({
+        uid: `run_${now}_${Math.random().toString(36).slice(2, 7)}`,
+        ts: now,
+        isoDate: new Date(now).toISOString(),
+        score, acc: Number(acc.toFixed(2)), rank, failed,
+        playedSeconds: Math.round(playedSeconds),
+        lanes: numLanes, level: levelSelect.value, mods: Array.from(activeMods),
+        mode: appMode, playerName: getNickname(), stats: { ...stats },
+        date: new Date(now).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+      });
+      const merged = mergeHistoryArrays([record], loadHistory());
+      persistHistoryAll(merged);
+      renderHistory(); renderBadges();
     }
     function renderHistory() {
       const h = loadHistory();
+      if (historyCountEl) historyCountEl.textContent = String(h.length);
       historyListEl.innerHTML = h.length ? h.map(it => `
         <div class="history-item">
           <div class="history-rank rank-${it.rank}">${it.rank}</div>
           <div style="flex:1;">
-            <div style="display:flex;justify-content:space-between;font-weight:700;"><span style="color:#00ffaa;">${it.score.toLocaleString()}</span><span>${it.acc.toFixed(2)}%</span></div>
-            <div style="color:#aaa;">${it.lanes}K • Lv.${it.level} ${it.mods?.length ? "• " + it.mods.join("+") : ""}</div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;"><span style="color:#00ffaa;">${Number(it.score || 0).toLocaleString()}</span><span>${Number(it.acc || 0).toFixed(2)}%</span></div>
+            <div style="color:#aaa;">${it.playerName || "Bạn"} • ${it.lanes}K • Lv.${it.level} ${it.mods?.length ? "• " + it.mods.join("+") : ""} • ${it.date || ""}</div>
           </div>
         </div>
       `).join("") : '<div class="hint">Chưa có lịch sử</div>';
     }
-    document.getElementById("clearHistoryBtn").addEventListener("click", () => { localStorage.removeItem(HISTORY_KEY); renderHistory(); });
-
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      for (const k of HISTORY_KEYS_ALL) localStorage.removeItem(k);
+      openHistoryDb().then((dbIdb) => { if (dbIdb) try { dbIdb.transaction("history", "readwrite").objectStore("history").clear(); } catch {} });
+      renderHistory(); renderBadges();
+    });
+    function showBigResultOverlay(title, color, rank, acc) {
+      resultTitle.textContent = title;
+      resultTitle.style.color = color;
+      resultRankBig.textContent = rank;
+      resultRankBig.className = `rank-${rank}`;
+      resultScoreBig.textContent = `${score.toLocaleString()} PTS`;
+      resAcc.textContent = `${acc.toFixed(2)}%`;
+      const modTxt = activeMods.size ? ` • ${Array.from(activeMods).join("+")}` : "";
+      resMeta.textContent = `${numLanes}K • Lv.${levelSelect.value}${modTxt}`;
+      resPG.textContent = `${stats.perfect} / ${stats.great}`;
+      resGM.textContent = `${stats.good} / ${stats.miss}`;
+      if (appMode === "mp" && peerData) {
+        const diff = score - (peerData.score || 0);
+        const who = peerData.name || "Đối thủ";
+        mpCompareBanner.style.display = "block";
+        mpCompareBanner.textContent = diff > 0
+          ? `Bạn dẫn ${who} +${diff.toLocaleString()} pts!`
+          : diff < 0
+            ? `${who} dẫn bạn +${Math.abs(diff).toLocaleString()} pts`
+            : `Hòa điểm với ${who}!`;
+      } else {
+        mpCompareBanner.style.display = "none";
+      }
+      resultOverlay.classList.add("show");
+    }
+    replayFromResultBtn.addEventListener("click", () => { resultOverlay.classList.remove("show"); triggerStart(); });
+    closeResultBtn.addEventListener("click", () => { resultOverlay.classList.remove("show"); });
     function analyzeBeatsFromBuffer(audioBuffer, thresholdMult = 1.35, minGap = 0.25) {
       const sr = audioBuffer.sampleRate, data = audioBuffer.getChannelData(0), win = 1024, energies = [];
       for (let i = 0; i < data.length; i += win) {
@@ -742,29 +1125,45 @@
       }
       return beats;
     }
-
+    function estimateBpmFromBeats(beats) {
+      if (beats.length < 4) return 0;
+      const intervals = [];
+      for (let i = 1; i < Math.min(beats.length, 60); i++) {
+        const d = beats[i] - beats[i - 1];
+        if (d >= 0.25 && d <= 1.2) intervals.push(60 / d);
+      }
+      if (!intervals.length) return 0;
+      intervals.sort((a, b) => a - b);
+      return Math.round(intervals[Math.floor(intervals.length / 2)]);
+    }
     async function attachAudioFile(file, forceMapId = null, shouldSave = true) {
       if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
       customAudioUrl = URL.createObjectURL(file); customAudio = new Audio(customAudioUrl); customAudio.volume = 0.65;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       customAudioBuffer = await audioCtx.decodeAudioData(await file.arrayBuffer());
       detectedBeats = analyzeBeatsFromBuffer(customAudioBuffer, parseFloat(sensitivitySelect.value), LEVELS[levelSelect.value].minBeatGap);
+      const estBpm = estimateBpmFromBeats(detectedBeats);
       durationInput.value = String(Math.max(10, Math.min(600, Math.floor(customAudioBuffer.duration))));
       if (shouldSave) {
         const maps = loadMaps(), id = `map_${Date.now()}`;
-        maps.unshift({ id, name: file.name, duration: customAudioBuffer.duration, beats: detectedBeats.slice(0, 1200), level: parseInt(levelSelect.value) });
+        maps.unshift({ id, name: file.name, duration: customAudioBuffer.duration, bpm: estBpm, beats: detectedBeats.slice(0, 1200), level: parseInt(levelSelect.value) });
         localStorage.setItem(MAPS_KEY, JSON.stringify(maps.slice(0, 30))); activeMapId = id;
       } else if (forceMapId) activeMapId = forceMapId;
-      sensitivityRow.style.display = "flex"; beatStatus.textContent = `${detectedBeats.length} nhịp sẵn sàng`;
+      sensitivityRow.style.display = "flex";
+      beatStatus.textContent = `${detectedBeats.length} nhịp${estBpm ? " • ~" + estBpm + " BPM" : ""}`;
       renderMaps();
       if (appMode === "mp" && isHost) syncHostConfig(file.name);
     }
+    previewAudioBtn.addEventListener("click", () => {
+      if (!customAudio) return;
+      customAudio.currentTime = Math.max(0, (customAudio.duration || 10) * 0.25);
+      customAudio.play().catch(() => {});
+      setTimeout(() => { if (customAudio && !isPlaying) customAudio.pause(); }, 3000);
+    });
     audioFileInput.addEventListener("change", async (e) => { if (e.target.files[0]) await attachAudioFile(e.target.files[0]); });
     clearAudioBtn.addEventListener("click", () => { if (customAudio) { customAudio.pause(); customAudio = null; } audioFileInput.value = ""; sensitivityRow.style.display = "none"; beatStatus.textContent = ""; });
     durationInput.addEventListener("change", () => { if (appMode === "mp" && isHost) syncHostConfig(); });
     modeSelect.addEventListener("change", () => { if (appMode === "mp" && isHost) syncHostConfig(); });
-
-    // --- KEYBINDS & TOUCH ---
     function loadKeysForMode(lanes) {
       try { const s = JSON.parse(localStorage.getItem(`neonpulse_keys_${lanes}`)); if (Array.isArray(s) && s.length === lanes) return s; } catch {}
       return [...DEFAULT_KEYS[lanes]];
@@ -797,24 +1196,24 @@
         touchPad.appendChild(b);
       }
     }
-
-    // --- COUNTDOWN & GAMEPLAY ---
-    function getGameTime() { return isPaused ? pausedAtGameTime : (audioCtx ? (audioCtx.currentTime - startTime) * timeScale : 0); }
-
+    function getGameTime() {
+      const offsetSec = (parseFloat(offsetRange.value) || 0) / 1000;
+      return (isPaused ? pausedAtGameTime : (audioCtx ? (audioCtx.currentTime - startTime) * timeScale : 0)) + offsetSec;
+    }
     function runSynchronizedCountdown(targetEpochMs) {
       if (isCountingDown) return;
-      isCountingDown = true; countdownOverlay.style.display = "flex";
+      resultOverlay.classList.remove("show");
+      isCountingDown = true; applyModeUI(); countdownOverlay.style.display = "flex";
       const tick = () => {
         const rem = targetEpochMs - Date.now();
         if (rem > 2000) countdownOverlay.textContent = "3";
         else if (rem > 1000) countdownOverlay.textContent = "2";
         else if (rem > 0) countdownOverlay.textContent = "1";
-        else { countdownOverlay.textContent = "GO!"; setTimeout(() => { countdownOverlay.style.display = "none"; }, 450); isCountingDown = false; beginGameplay(); return; }
+        else { countdownOverlay.textContent = "GO!"; setTimeout(() => { countdownOverlay.style.display = "none"; }, 450); isCountingDown = false; applyModeUI(); beginGameplay(); return; }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }
-
     function triggerStart() {
       if (appMode === "mp" && roomId) {
         if (!isHost) return;
@@ -826,35 +1225,40 @@
         runSynchronizedCountdown(Date.now() + 3000);
       }
     }
-
     function beginGameplay() {
+      resultOverlay.classList.remove("show");
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
       currentLevel = LEVELS[levelSelect.value]; timeScale = activeMods.has("DT") ? 1.35 : 1.0;
       if (customAudio) { customAudio.playbackRate = timeScale; customAudio.currentTime = 0; customAudio.play().catch(() => {}); }
       playMode = modeSelect.value; targetDuration = Math.max(10, Math.min(600, parseInt(durationInput.value) || 45));
-      score = 0; combo = 0; hp = 100; stats = { perfect: 0, great: 0, good: 0, miss: 0 };
-      notes = []; laneBusyUntil = new Array(numLanes).fill(0); nextSpawnTime = 1.4; beatCursor = 0; bgmStep = 0; nextBgmTime = 0.2;
+      score = 0; combo = 0; maxCombo = 0; hp = 100; stats = { perfect: 0, great: 0, good: 0, miss: 0 };
+      notes = []; hitBursts = []; laneBusyUntil = new Array(numLanes).fill(0); nextSpawnTime = 1.4; beatCursor = 0; lastBeatStep = -1; patternCursor = 0; bgmStep = 0; nextBgmTime = 0.2;
       startTime = audioCtx.currentTime; pausedAtGameTime = 0; isPlaying = true; isPaused = false;
       pauseBtn.disabled = false; pauseBtn.textContent = "Tạm dừng"; pauseBtn.classList.remove("paused");
       syncSelfState(-1, false); lastFrameTime = performance.now(); requestAnimationFrame(gameLoop);
     }
-
     function togglePause() {
       if (!isPlaying) return;
       if (!isPaused) { isPaused = true; pausedAtGameTime = getGameTime(); if (customAudio) customAudio.pause(); pauseBtn.textContent = "Tiếp tục"; pauseBtn.classList.add("paused"); }
       else { isPaused = false; startTime = audioCtx.currentTime - pausedAtGameTime / timeScale; if (customAudio) { customAudio.playbackRate = timeScale; customAudio.currentTime = pausedAtGameTime; customAudio.play().catch(() => {}); } pauseBtn.textContent = "Tạm dừng"; pauseBtn.classList.remove("paused"); lastFrameTime = performance.now(); requestAnimationFrame(gameLoop); }
     }
-
+    function pickPatternLane(free) {
+      const lvl = parseInt(levelSelect.value) || 3;
+      patternCursor++;
+      if (lvl >= 4 && patternCursor % 8 < 4) {
+        return free[(patternCursor % 4) % free.length]; // stair nhẹ
+      }
+      return free[Math.floor(Math.random() * free.length)];
+    }
     function spawnBeatAt(time, customHold = 0) {
       const free = []; for (let i = 0; i < numLanes; i++) if (time >= laneBusyUntil[i]) free.push(i);
       if (!free.length) return;
-      const lane = free[Math.floor(Math.random() * free.length)];
+      const lane = pickPatternLane(free);
       const dur = (currentLevel.holdChance > 0 && Math.random() < currentLevel.holdChance) ? (customHold > 0 ? Math.min(customHold, 1.8) : (60 / currentLevel.bpm)) : 0;
       notes.push({ time, lane, duration: dur, hit: false, holding: false, completed: false, missed: false });
       laneBusyUntil[lane] = time + dur + 0.18;
     }
-
     function updateSpawner(t) {
       const look = 3.0;
       if (detectedBeats.length) {
@@ -868,10 +1272,15 @@
       const step = 60 / currentLevel.bpm;
       while (nextSpawnTime < t + look) { spawnBeatAt(nextSpawnTime, 0); nextSpawnTime += step; }
     }
-
     function updateBgmScheduler(t) {
+      const step = 60 / currentLevel.bpm;
+      const beatIdx = Math.floor(t / step);
+      if (beatIdx > lastBeatStep && t >= 0) {
+        lastBeatStep = beatIdx;
+        playMetronomeTick(beatIdx % 4 === 0);
+      }
       if (!bgmToggle.checked || customAudio) return;
-      const half = (60 / currentLevel.bpm) / 2;
+      const half = step / 2;
       while (nextBgmTime < t + 0.25) {
         const at = startTime + nextBgmTime / timeScale;
         const b = audioCtx.createOscillator(), bg = audioCtx.createGain();
@@ -881,7 +1290,6 @@
         bgmStep++; nextBgmTime += half;
       }
     }
-
     function triggerMiss(n, t) {
       n.missed = true; n.holding = false; combo = 0; stats.miss++;
       hp = Math.max(0, hp - (activeMods.has("SD") ? 100 : (activeMods.has("HR") ? 26 : 18)));
@@ -889,16 +1297,25 @@
       if (hp <= 0) finishGame("FAILED!", "#ff1744", t, true);
     }
     function addScore(pts, label, color, stat, hpGain) {
-      combo++; score += Math.round((pts + combo * 5) * getScoreMultiplier()); stats[stat]++; hp = Math.min(100, hp + hpGain);
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      stats[stat]++;
+      const accFactor = getAccuracy() / 100;
+      const comboBonus = Math.min(combo, 200) * 1.25;
+      const maniaWeight = pts === 300 ? 1.0 : (pts === 150 ? 0.72 : 0.45);
+      const gain = (320 * maniaWeight * (0.65 + 0.35 * accFactor) + comboBonus) * getScoreMultiplier();
+      score += Math.round(gain);
+      hp = Math.min(100, hp + hpGain);
       feedbackText = label; feedbackColor = color; feedbackTimer = 0.35;
     }
     function finishGame(title, color, playedSec, failed) {
       isPlaying = false; pauseBtn.disabled = true; if (customAudio) { customAudio.pause(); customAudio.playbackRate = 1; }
       const acc = getAccuracy(), rank = getRank(acc, failed);
       saveHistoryRecord(playedSec, acc, rank, failed); syncSelfState(-1, true);
-      statusMsg.textContent = `${title} • Rank ${rank} (${acc.toFixed(2)}%)`; applyModeUI();
+      statusMsg.textContent = `${title} • Rank ${rank} (${acc.toFixed(2)}%)`;
+      showBigResultOverlay(title, color, rank, acc);
+      applyModeUI();
     }
-
     function handleLanePress(laneIndex) {
       keyPressed[laneIndex] = true; if (!isPlaying || isPaused) return;
       const t = getGameTime(), win = activeMods.has("HR") ? currentLevel.window * 0.72 : currentLevel.window;
@@ -906,6 +1323,7 @@
       for (const n of notes) if (n.lane === laneIndex && !n.hit && !n.missed) { const d = Math.abs(n.time - t); if (d < bestDiff) { bestDiff = d; best = n; } }
       if (best && bestDiff <= win) {
         best.hit = true; playLaneInstrument(laneIndex, best.duration > 0);
+        hitBursts.push({ lane: laneIndex, color: LANE_COLORS[laneIndex], life: 1.0 });
         if (bestDiff <= win * 0.35) addScore(300, "PERFECT", "#00ffaa", "perfect", 4);
         else if (bestDiff <= win * 0.7) addScore(150, "GREAT", "#00f0ff", "great", 2.5);
         else addScore(50, "GOOD", "#ffd700", "good", 1);
@@ -921,22 +1339,44 @@
       }
       syncSelfState(-1, false);
     }
-
+    function drawNoteShape(x, y, w, h, color, isHoldHead = false) {
+      const skin = noteSkinSelect.value;
+      ctx.save();
+      if (skin === "outline") {
+        ctx.strokeStyle = color; ctx.lineWidth = 3;
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+      } else if (skin === "bar") {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+      } else {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, isHoldHead ? 8 : Math.min(10, h / 2)); ctx.fill();
+      }
+      ctx.restore();
+    }
     function drawHalfBoard(offsetX, width, isSelf, pressedArr, drawNotes) {
       const lw = width / numLanes;
-      ctx.fillStyle = isSelf ? "#141428" : "#18122b"; ctx.fillRect(offsetX, 0, width, canvas.height);
+      ctx.fillStyle = isSelf ? currentTheme.canvasBg : currentTheme.canvasPeerBg; ctx.fillRect(offsetX, 0, width, canvas.height);
       for (let i = 0; i < numLanes; i++) {
         const lx = offsetX + i * lw;
-        if (pressedArr[i]) { ctx.fillStyle = isSelf ? "rgba(0,240,255,0.18)" : "rgba(255,42,133,0.22)"; ctx.fillRect(lx, 0, lw, canvas.height); }
+        if (pressedArr[i]) { ctx.fillStyle = isSelf ? "rgba(255,255,255,0.12)" : "rgba(255,209,102,0.15)"; ctx.fillRect(lx, 0, lw, canvas.height); }
         ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, canvas.height); ctx.stroke();
         ctx.fillStyle = pressedArr[i] ? "#fff" : LANE_COLORS[i]; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(formatKey(activeKeys[i]), lx + lw / 2, HIT_LINE_Y + 34);
       }
-      ctx.strokeStyle = isSelf ? "#00f0ff" : "#ff2a85"; ctx.lineWidth = 3;
+      if (isSelf) {
+        for (const b of hitBursts) {
+          const bx = offsetX + b.lane * lw + lw / 2;
+          ctx.save(); ctx.globalAlpha = b.life * 0.7; ctx.strokeStyle = b.color; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(bx, HIT_LINE_Y, (1 - b.life) * 32 + 10, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+      }
+      ctx.strokeStyle = isSelf ? currentTheme.accent : currentTheme.accent2; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(offsetX, HIT_LINE_Y); ctx.lineTo(offsetX + width, HIT_LINE_Y); ctx.stroke(); ctx.lineWidth = 1;
       if (!drawNotes) return;
-
-      const t = getGameTime(), speed = currentLevel.speed * (activeMods.has("HR") ? 1.15 : 1) * (activeMods.has("DT") ? 1.2 : 1);
+      const scrollMult = parseFloat(scrollSpeedRange.value) || 1;
+      const t = getGameTime(), speed = currentLevel.speed * scrollMult * (activeMods.has("HR") ? 1.15 : 1) * (activeMods.has("DT") ? 1.2 : 1);
       const win = activeMods.has("HR") ? currentLevel.window * 0.72 : currentLevel.window, pad = Math.min(5, lw * 0.12), nw = lw - pad * 2;
       for (const n of notes) {
         if (n.completed || n.missed) continue;
@@ -946,9 +1386,15 @@
         let alpha = 1;
         if (activeMods.has("HD") && !n.holding) { const d = HIT_LINE_Y - headY; if (d < 190) alpha = Math.max(0, Math.min(1, (d - 65) / 125)); }
         if (alpha <= 0.01 && !n.duration) continue;
-        const x = offsetX + n.lane * lw + pad; ctx.fillStyle = LANE_COLORS[n.lane]; ctx.globalAlpha = alpha;
-        if (n.duration > 0) { const tailY = HIT_LINE_Y - (n.time + n.duration - t) * speed, bot = n.holding ? HIT_LINE_Y : headY; ctx.fillRect(x + nw * 0.18, tailY, nw * 0.64, Math.max(0, bot - tailY)); ctx.fillRect(x, bot - 9, nw, 18); }
-        else ctx.fillRect(x, headY - 9, nw, 18);
+        const x = offsetX + n.lane * lw + pad; ctx.globalAlpha = alpha;
+        if (n.duration > 0) {
+          const tailY = HIT_LINE_Y - (n.time + n.duration - t) * speed, bot = n.holding ? HIT_LINE_Y : headY;
+          ctx.fillStyle = LANE_COLORS[n.lane];
+          ctx.fillRect(x + nw * 0.18, tailY, nw * 0.64, Math.max(0, bot - tailY));
+          drawNoteShape(x, bot - 9, nw, 18, LANE_COLORS[n.lane], true);
+        } else {
+          drawNoteShape(x, headY - 9, nw, 18, LANE_COLORS[n.lane], false);
+        }
         ctx.globalAlpha = 1;
       }
       if (activeMods.has("FL")) {
@@ -957,15 +1403,14 @@
         ctx.fillStyle = g; ctx.fillRect(offsetX, 0, width, canvas.height);
       }
     }
-
     function gameLoop(ts) {
       if (!isPlaying || isPaused) return;
       const dt = (ts - lastFrameTime) / 1000 || 0; lastFrameTime = ts; const t = getGameTime();
+      hitBursts = hitBursts.filter(b => (b.life -= dt * 3.4) > 0);
       updateBgmScheduler(t); updateSpawner(t);
       selfScoreEl.textContent = score.toLocaleString(); selfComboEl.textContent = combo;
       selfAccEl.textContent = `${getAccuracy().toFixed(2)}%`; selfHpBar.style.width = `${Math.max(0, Math.min(100, hp))}%`;
       selfTimerEl.textContent = playMode === "endless" ? "∞" : `${Math.max(0, Math.ceil(targetDuration - t))}s`;
-
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (appMode === "mp") {
         const halfW = canvas.width / 2;
@@ -977,26 +1422,59 @@
       } else {
         drawHalfBoard(0, canvas.width, true, keyPressed, true);
       }
-
       if (feedbackTimer > 0) { feedbackTimer -= dt; ctx.fillStyle = feedbackColor; ctx.font = "bold 26px sans-serif"; ctx.textAlign = "center"; ctx.fillText(feedbackText, (appMode === "mp" ? canvas.width / 4 : canvas.width / 2), 230); }
       if (ts - lastSyncTs > 140) { lastSyncTs = ts; syncSelfState(-1, false); }
       if (playMode === "timed" && t >= targetDuration) { finishGame("HOÀN THÀNH!", "#00f0ff", targetDuration, false); return; }
       requestAnimationFrame(gameLoop);
     }
-
     window.addEventListener("keydown", (e) => {
       if (e.key === " ") e.preventDefault();
       if (listeningLane !== -1) { const k = e.key.toLowerCase(), keys = loadKeysForMode(numLanes); keys[listeningLane] = k; localStorage.setItem(`neonpulse_keys_${numLanes}`, JSON.stringify(keys)); listeningLane = -1; applyLaneMode(numLanes); return; }
       if ((e.key === "Escape" || e.key.toLowerCase() === "p") && isPlaying && !e.repeat) { togglePause(); return; }
+      if (e.key.toLowerCase() === "r" && !isPlaying && !isCountingDown && appShell.style.display !== "none") { triggerStart(); return; }
       const idx = activeKeys.indexOf(e.key.toLowerCase()); if (idx !== -1 && !e.repeat) handleLanePress(idx);
     });
     window.addEventListener("keyup", (e) => { const idx = activeKeys.indexOf(e.key.toLowerCase()); if (idx !== -1) handleLaneRelease(idx); });
-
     laneSelect.addEventListener("change", (e) => applyLaneMode(e.target.value));
+    function resetPlayBoardToEmpty() {
+      if (isCountingDown) return;
+      isPlaying = false; isPaused = false; countdownOverlay.style.display = "none"; resultOverlay.classList.remove("show");
+      if (customAudio) { customAudio.pause(); customAudio.currentTime = 0; customAudio.playbackRate = 1; }
+      customAudio = null; customAudioBuffer = null;
+      if (customAudioUrl) { URL.revokeObjectURL(customAudioUrl); customAudioUrl = null; }
+      audioFileInput.value = ""; sensitivityRow.style.display = "none"; beatStatus.textContent = "";
+      activeMapId = null; detectedBeats = []; beatCursor = 0; notes = []; hitBursts = [];
+      laneBusyUntil = new Array(numLanes).fill(0); keyPressed = new Array(numLanes).fill(false);
+      score = 0; combo = 0; maxCombo = 0; hp = 100; stats = { perfect: 0, great: 0, good: 0, miss: 0 };
+      feedbackText = ""; feedbackTimer = 0;
+      pauseBtn.disabled = true; pauseBtn.textContent = "Tạm dừng"; pauseBtn.classList.remove("paused");
+      selfScoreEl.textContent = "0"; selfComboEl.textContent = "0"; selfAccEl.textContent = "100.00%"; selfHpBar.style.width = "100%";
+      selfTimerEl.textContent = playMode === "endless" ? "∞" : `${durationInput.value || 45}s`;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (appMode === "mp") {
+        const halfW = canvas.width / 2;
+        drawHalfBoard(0, halfW, true, keyPressed, false);
+        drawHalfBoard(halfW, halfW, false, new Array(numLanes).fill(false), false);
+        ctx.fillStyle = "#2b2b4d"; ctx.fillRect(halfW - 2, 0, 4, canvas.height);
+      } else {
+        drawHalfBoard(0, canvas.width, true, keyPressed, false);
+      }
+      renderMaps(); syncSelfState(-1, false);
+      statusMsg.textContent = "Đã làm mới bảng chơi (không có bài).";
+    }
+    homeBtn.addEventListener("click", resetPlayBoardToEmpty);
     pauseBtn.addEventListener("click", togglePause);
     startBtn.addEventListener("click", triggerStart);
-
-    applyLaneMode(laneSelect.value); updateModSummary(); renderMaps(); renderHistory();
+    let savedTheme = "pastel-pink";
+    try {
+      savedTheme = localStorage.getItem("neonpulse_theme") || "pastel-pink";
+      const nick = localStorage.getItem("neonpulse_nick"); if (nick) nicknameInput.value = nick;
+      const scr = localStorage.getItem("neonpulse_scroll"); if (scr) { scrollSpeedRange.value = scr; scrollVal.textContent = `${Number(scr).toFixed(2)}×`; }
+      const off = localStorage.getItem("neonpulse_offset"); if (off) { offsetRange.value = off; offsetVal.textContent = `${off}ms`; }
+      const skin = localStorage.getItem("neonpulse_skin"); if (skin) noteSkinSelect.value = skin;
+    } catch {}
+    themeSelect.value = THEMES[savedTheme] ? savedTheme : "pastel-pink";
+    applyLaneMode(laneSelect.value); applyTheme(themeSelect.value); updateModSummary(); renderMaps(); renderHistory(); renderBadges(); hydrateHistoryFromVault();
     if (roomId) { appMode = "mp"; applyModeUI(); connectRoom(roomId, false); }
     else applyModeUI();
   </script>
